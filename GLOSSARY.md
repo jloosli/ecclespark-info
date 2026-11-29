@@ -19,3 +19,7 @@ _Avoid_: Notice, post, news
 **Editor**:
 A person who signs in to add Broadcasts and Announcements.
 _Avoid_: Admin, user, author
+
+**Owner**:
+The one person who runs the site and its accounts, and the only one who can recover it when something goes wrong. Also adds Broadcasts and Announcements, like an Editor.
+_Avoid_: Admin, superuser, maintainer
