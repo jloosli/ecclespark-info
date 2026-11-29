@@ -1,55 +1,42 @@
-# EmDash Starter Template (Cloudflare)
+# ecclespark.info site (EmDash)
 
-A general-purpose starting point for building sites with [EmDash](https://github.com/emdash-cms/emdash) on Cloudflare Workers. Includes posts, pages, categories, and tags with minimal styling -- designed as a base you can build on rather than a finished theme.
+The EmDash (Astro) site on Cloudflare Workers that replaces the Angular app (spec #304,
+ADR-0001). Editors manage two collections in the admin at `/_emdash/admin`:
+**Broadcasts** (title, start time, link) and **Announcements** (rich-text body, optional
+"show until"). The schema comes from `seed/seed.json`, which EmDash applies once, on
+the first request to an empty database.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/starter-cloudflare)
+**Do not deploy this site before the switch-over.** EmDash's setup wizard is
+unprotected: whoever reaches the admin first on a fresh database becomes Admin.
 
-## What's Included
+## Commands (run from `site/`)
 
-- Posts with category and tag archives
-- Static pages via slug routing
-- Seed data with demo content
-- D1 database and R2 storage pre-configured
-
-## Pages
-
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
-| Tag archive | `/tag/:slug` |
-| Static pages | `/:slug` |
-| 404 | fallback |
-
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
-
-```bash
+```sh
 npm install
-npm run dev
+npx astro dev --ignore-lock   # local dev server on :4321 (foreground)
+npm run check                 # astro check
+npm test                      # Vitest
+npm run build                 # astro build
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the starter seed during setup. The site is available at http://localhost:4321.
+Local setup without passkeys: open
+`http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`.
+Delete `.wrangler/` for a fresh local database.
 
-## Deploying
+## Sign-in
 
-```bash
-npx wrangler login
-npm run deploy
-```
+Passkeys, plus Google (`authProviders: [google()]` in `astro.config.mjs`). Google reads
+two Worker secrets, set by the Owner with `wrangler secret put` in their own terminal:
 
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
+- `EMDASH_OAUTH_GOOGLE_CLIENT_ID`
+- `EMDASH_OAUTH_GOOGLE_CLIENT_SECRET`
 
-## See Also
+The OAuth client's redirect URI is
+`https://ecclespark.info/_emdash/api/auth/oauth/google/callback`. Passkeys and the
+redirect are bound to `EMDASH_SITE_URL` (`https://ecclespark.info`, in `wrangler.jsonc`).
 
-- [Node.js variant](../starter) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)
+## Before the first deploy
+
+`wrangler.jsonc` has `workers_dev: false` and no routes or Custom Domain. The Owner
+fills in the D1 `database_id` and the `SESSION` KV namespace `id` there, and sets
+`EMDASH_ENCRYPTION_KEY` and the two Google secrets with `wrangler secret put`.

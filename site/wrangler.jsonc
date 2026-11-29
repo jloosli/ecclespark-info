@@ -1,19 +1,35 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "my-emdash-site",
+	"name": "ecclespark-info",
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	// No workers.dev URL and no routes or Custom Domain: the site is never reachable
+	// before the switch-over, when the Owner adds the Custom Domain.
+	"workers_dev": false,
+	"vars": {
+		// Passkeys, CSRF and the Google OAuth redirect are bound to this origin.
+		"EMDASH_SITE_URL": "https://ecclespark.info",
+	},
+	// The Owner fills in database_id and the KV id before the first deploy.
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "my-emdash-site",
+			"database_name": "ecclespark-info",
+			// "database_id": "<D1 database ID>",
 		},
 	],
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
-			"bucket_name": "my-emdash-media",
+			"bucket_name": "ecclespark-info-media",
+		},
+	],
+	// Sessions (the Cloudflare adapter's SESSION binding).
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			// "id": "<KV namespace ID>",
 		},
 	],
 	// Co-editing rooms, one Durable Object per entry being edited
@@ -23,9 +39,8 @@
 	"exports": {
 		"EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
 	},
-	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
-	// "worker_loaders": [{ "binding": "LOADER" }],
-	// General maintenance cron trigger
+	// No Worker Loader: the site uses no sandboxed plugins.
+	// General maintenance and scheduled publishing cron trigger
 	"triggers": {
 		"crons": ["* * * * *"],
 	},

@@ -1,18 +1,18 @@
 {
-  "name": "site",
+  "name": "ecclespark-info-site",
   "version": "0.0.3",
   "private": true,
   "type": "module",
   "emdash": {
-    "label": "Starter",
+    "label": "Eccles Park",
     "seed": "seed/seed.json"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
-    "typecheck": "astro check"
+    "test": "vitest run",
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
@@ -26,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@cloudflare/workers-types": "^5.20260820.1",
+    "vitest": "^5.1.2",
     "wrangler": "^4.125.0"
   }
 }
