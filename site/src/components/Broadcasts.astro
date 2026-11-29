@@ -1,0 +1,198 @@
+---
+import type { BroadcastsForPage } from "../lib/broadcasts";
+
+// Renders whatever broadcastsForPage() returned; no visibility rules here.
+type Props = BroadcastsForPage;
+const { hero, alsoComingUp } = Astro.props;
+---
+
+{
+	hero ? (
+		<section class="hero" aria-labelledby="hero-heading">
+			<p class="eyebrow" id="hero-heading">This week's broadcast</p>
+			<h2 class="hero-title">{hero.title}</h2>
+			<p class="hero-day">
+				{hero.weekday}, {hero.date}
+			</p>
+			<p class="hero-time">
+				{hero.time} <span class="zone">{hero.zone}</span>
+			</p>
+			<a class="join" href={hero.link} target="_blank" rel="noopener noreferrer">
+				Join the broadcast
+			</a>
+		</section>
+	) : (
+		<section class="empty">
+			<p class="empty-lead">No broadcast is posted yet.</p>
+			<p class="empty-more">
+				The link for the next Meeting usually appears a few days before. Check back soon.
+			</p>
+		</section>
+	)
+}
+
+{
+	alsoComingUp.length > 0 && (
+		<section aria-labelledby="also-heading">
+			<h3 class="section-heading" id="also-heading">Also coming up</h3>
+			<ul class="rows">
+				{alsoComingUp.map((b) => (
+					<li>
+						<a href={b.link} target="_blank" rel="noopener noreferrer">
+							<span>
+								<span class="row-title">{b.title}</span>
+								<span class="row-when">
+									{b.weekday}, {b.date} · {b.time} {b.zone}
+								</span>
+							</span>
+							<span class="arrow" aria-hidden="true">→</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}
+
+<style>
+	/* Variant B of the public-page prototype, in plain CSS. */
+	.hero {
+		border-radius: 1rem;
+		background: #fff;
+		color: #0f172a;
+		border: 1px solid #e2e8f0;
+		box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+		padding: 1.5rem;
+		text-align: center;
+	}
+	.eyebrow {
+		margin: 0;
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: oklch(62% 0.17 220);
+	}
+	.hero-title {
+		margin: 0.5rem 0 0;
+		font-size: 1.5rem;
+		font-weight: 700;
+	}
+	.hero-day {
+		margin: 0.75rem 0 0;
+		font-size: 1.125rem;
+	}
+	.hero-time {
+		margin: 0;
+		font-size: 1.875rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.zone {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: #64748b;
+	}
+	.join {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		margin-top: 1.5rem;
+		border-radius: 0.75rem;
+		background: oklch(28% 0.05 250);
+		color: #fff;
+		font-size: 1.125rem;
+		font-weight: 600;
+		padding: 1rem;
+		text-decoration: none;
+	}
+	.join:hover {
+		background: oklch(32% 0.06 250);
+	}
+	.empty {
+		border-radius: 1rem;
+		border: 2px dashed #cbd5e1;
+		padding: 2rem;
+		text-align: center;
+		color: #475569;
+	}
+	.empty-lead {
+		margin: 0;
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+	.empty-more {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+	}
+	.section-heading {
+		margin: 1.5rem 0 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.025em;
+		color: #64748b;
+	}
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-radius: 0.75rem;
+		background: #fff;
+		color: #0f172a;
+		border: 1px solid #e2e8f0;
+	}
+	.rows li + li {
+		border-top: 1px solid #e2e8f0;
+	}
+	.rows a {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem;
+		color: inherit;
+		text-decoration: none;
+	}
+	.rows a:hover {
+		background: #f8fafc;
+	}
+	.row-title {
+		display: block;
+		font-weight: 600;
+	}
+	.row-when {
+		display: block;
+		font-size: 0.875rem;
+		color: #64748b;
+	}
+	.arrow {
+		color: oklch(62% 0.17 220);
+	}
+	@media (prefers-color-scheme: dark) {
+		.hero,
+		.rows {
+			background: #1e293b;
+			color: #f1f5f9;
+			border-color: #334155;
+		}
+		.rows li + li {
+			border-color: #334155;
+		}
+		.rows a:hover {
+			background: #334155;
+		}
+		.join {
+			background: oklch(62% 0.17 220);
+		}
+		.empty {
+			border-color: #475569;
+			color: #cbd5e1;
+		}
+		.zone,
+		.row-when,
+		.section-heading {
+			color: #94a3b8;
+		}
+	}
+</style>

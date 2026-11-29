@@ -1,14 +1,41 @@
 ---
-import { getSiteSettings } from "emdash";
+import { getEmDashCollection, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
+import Broadcasts from "../components/Broadcasts.astro";
+import { broadcastsForPage } from "../lib/broadcasts";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
-// Placeholder until the public page (Broadcasts and Announcements) is built.
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
+// Visibility is decided here on every request, so the page must never be cached.
 Astro.response.headers.set("Cache-Control", "no-cache");
+
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
+
+// The query returns published entries only; custom datetime fields arrive as ISO strings.
+const { entries, error } = await getEmDashCollection("broadcasts", {
+	orderBy: { starts_at: "asc" },
+});
+if (error) console.error("Could not load Broadcasts", error);
+const broadcasts = broadcastsForPage(
+	entries.map((entry) => ({
+		title: entry.data.title,
+		startsAt: new Date(entry.data.starts_at),
+		link: entry.data.link,
+		published: entry.data.status === "published",
+	})),
+	new Date(),
+);
 ---
 
 <Base title={siteTitle} description={siteTagline}>
-	<h1>{siteTitle}</h1>
-	<p>The Broadcast link for the next Meeting will appear here.</p>
+	<div class="column">
+		<Broadcasts {...broadcasts} />
+	</div>
 </Base>
+
+<style>
+	.column {
+		max-width: 36rem;
+		margin: 0 auto;
+		padding: 1.5rem 1rem;
+	}
+</style>
