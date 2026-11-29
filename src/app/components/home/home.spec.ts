@@ -22,11 +22,13 @@ describe('Home', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render both announcements and broadcasts components', () => {
+  it('should render the Zoom link and announcements, with broadcasts hidden', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector('a[href^="https://zoom.us/j/94400168041"]');
+    expect(link?.textContent?.trim()).toBe('Eccles Park Sacrament');
     expect(el.querySelector('app-announcements')).toBeTruthy();
-    expect(el.querySelector('app-broadcasts')).toBeTruthy();
+    expect(el.querySelector('app-broadcasts')).toBeNull();
   });
 });
