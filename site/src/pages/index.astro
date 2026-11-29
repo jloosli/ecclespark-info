@@ -1,29 +1,36 @@
 ---
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import { getEmDashCollection } from "emdash";
 import Base from "../layouts/Base.astro";
 import Broadcasts from "../components/Broadcasts.astro";
 import Announcements from "../components/Announcements.astro";
 import { announcementsForPage } from "../lib/announcements";
 import { broadcastsForPage } from "../lib/broadcasts";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
 // Visibility is decided here on every request, so the page must never be cached.
 Astro.response.headers.set("Cache-Control", "no-cache");
 
 const now = new Date();
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
-// The query returns published entries only; custom datetime fields arrive as ISO strings.
+/** An ISO datetime field (EmDash returns custom datetimes as strings) as a Date, or null. */
+const toDate = (iso: string | null | undefined) => (iso ? new Date(iso) : null);
+
+/** What both visibility modules need from any entry: its published flag and publish date. */
+const entryState = (entry: { data: { status: string; publishedAt: Date | null } }) => ({
+	published: entry.data.status === "published",
+	publishedAt: entry.data.publishedAt,
+});
+
+// The query returns published entries only.
 const { entries, error } = await getEmDashCollection("broadcasts", {
 	orderBy: { starts_at: "asc" },
 });
 if (error) console.error("Could not load Broadcasts", error);
 const broadcasts = broadcastsForPage(
 	entries.map((entry) => ({
+		...entryState(entry),
 		title: entry.data.title,
 		startsAt: new Date(entry.data.starts_at),
 		link: entry.data.link,
-		published: entry.data.status === "published",
 	})),
 	now,
 );
@@ -35,16 +42,15 @@ const { entries: announcementEntries, error: announcementsError } = await getEmD
 if (announcementsError) console.error("Could not load Announcements", announcementsError);
 const announcements = announcementsForPage(
 	announcementEntries.map((entry) => ({
+		...entryState(entry),
 		body: entry.data.body,
-		showUntil: entry.data.show_until ? new Date(entry.data.show_until) : null,
-		publishedAt: entry.data.publishedAt,
-		published: entry.data.status === "published",
+		showUntil: toDate(entry.data.show_until),
 	})),
 	now,
 );
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base>
 	<div class="column">
 		<Broadcasts {...broadcasts} />
 		<Announcements announcements={announcements} />

@@ -31,7 +31,7 @@ These match `site/wrangler.jsonc` and `site/astro.config.mjs`. If you change one
 
 ## Why nothing is deployed before the switch-over
 
-EmDash's setup wizard can't be protected: **whoever reaches `/_emdash/admin` first on a fresh database becomes Admin.** So the Worker has `workers_dev: false` and no route or Custom Domain until switch-over day, there are no preview deploys, and the first deploy and your Admin claim happen back to back. Passkeys and the Google redirect are also bound to `https://ecclespark.info`, so sign-in would not work on a `workers.dev` or preview address anyway. Test changes locally with `npx astro dev` or `npx wrangler dev` instead.
+EmDash's setup wizard can't be protected: **whoever reaches `/_emdash/admin` first on a fresh database gets the Admin role.** So the Worker has `workers_dev: false` and no route or Custom Domain until switch-over day, there are no preview deploys, and the first deploy and claiming the Admin role (as the Owner) happen back to back. Passkeys and the Google redirect are also bound to `https://ecclespark.info`, so sign-in would not work on a `workers.dev` or preview address anyway. Test changes locally with `npx astro dev` or `npx wrangler dev` instead.
 
 ## Before the switch-over
 
@@ -136,7 +136,7 @@ Write anything unexpected down before going further.
 
 ## Switch-over (Monday)
 
-Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back**, with nothing in between: from the moment the Custom Domain is live until you finish setup, anyone could claim Admin.
+Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back**, with nothing in between: from the moment the Custom Domain is live until you finish setup, anyone could claim the Admin role.
 
 ### 1. Add the Custom Domain and deploy (Terminal)
 
@@ -154,16 +154,16 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
 - [ ] Wrangler says the domain already has a conflicting DNS record (the Firebase A record) and asks whether to point it at this Worker instead. Answer **yes**. This is the cutover.
 - [ ] Note the Version ID that `wrangler deploy` prints.
 
-### 2. Claim Admin, immediately (Phone or Browser)
+### 2. Claim the Admin role (as the Owner), immediately (Phone or Browser)
 
 - [ ] Open `https://ecclespark.info/_emdash/admin` and finish the setup wizard. Use your own Google account or a passkey. **Leave sample content unticked.**
 - [ ] Check you are signed in as Admin (your account shows under **Users** with the Admin role).
 - [ ] Commit the `routes` change and open a PR for it, so `main` matches what's deployed. Merge it once CI is green.
 
-### 3. Timezone and Go live (Browser)
+### 3. Check the timezone and Go live (Browser)
 
-- [ ] **Settings → General** (the page is titled General Settings): under **Reading**, set **Timezone** to `America/Denver` and press **Save**.
-- [ ] On the same page, under **Site Status**, press **Go live**. Status changes from Staging to Live.
+- [ ] **Settings → General** (the page is titled General Settings): under **Reading**, check **Timezone** is `America/Denver` (the seed sets it). If it isn't, set it and press **Save**.
+- [ ] Then, on the same page under **Site Status**, press **Go live**. Status changes from Staging to Live.
 
 ### 4. Enter the next Broadcast and check it (Phone)
 
@@ -318,4 +318,4 @@ One entry, "ecclespark.info (Cloudflare / EmDash)". It holds the values; this li
 
 ## No backups, by design
 
-There are no scheduled dumps, no `emdash site export`, no R2 backups. The content goes stale within days (a Broadcast drops off 24 hours after it starts), so D1 Time Travel's 30 days plus the code in git cover every realistic mistake. If the Cloudflare account itself is lost, recovery is a fresh install: new resources, the secrets from 1Password, deploy, claim Admin, re-invite the Editors and re-enter the next Broadcast.
+There are no scheduled dumps, no `emdash site export`, no R2 backups. The content goes stale within days (a Broadcast drops off 24 hours after it starts), so D1 Time Travel's 30 days plus the code in git cover every realistic mistake. If the Cloudflare account itself is lost, recovery is a fresh install: new resources, the secrets from 1Password, deploy, claim the Admin role (as the Owner), re-invite the Editors and re-enter the next Broadcast.
