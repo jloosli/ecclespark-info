@@ -26,7 +26,7 @@ describe('Home', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const link = el.querySelector('a[href^="https://zoom.us/j/94400168041"]');
+    const link = el.querySelector('a[href="https://zoom.us/j/94890487875"]');
     expect(link?.textContent?.trim()).toBe('Eccles Park Sacrament');
     expect(el.querySelector('app-announcements')).toBeTruthy();
     expect(el.querySelector('app-broadcasts')).toBeNull();
