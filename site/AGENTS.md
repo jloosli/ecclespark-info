@@ -8,14 +8,11 @@ Announcement, Editor, Owner (never "stream", "notice", "Admin" for a person).
 ## Commands (from `site/`)
 
 ```sh
-npx astro dev --ignore-lock   # dev server, foreground (plain `astro dev` backgrounds itself)
-npm run check                 # astro check
-npm test                      # Vitest
-npm run build                 # astro build
+npm run dev      # astro dev in the foreground; first run writes .env from .env.example
+npm run verify   # astro check + Vitest + astro build (what CI runs)
 ```
 
-Local admin without passkeys: `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`.
-Delete `.wrangler/` for a fresh local database.
+Running the admin, creating test content, or driving a browser locally: read `../docs/agents/emdash-dev.md` first.
 
 ## Layout
 

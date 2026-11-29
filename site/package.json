@@ -8,11 +8,12 @@
     "seed": "seed/seed.json"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "test -f .env || cp .env.example .env; astro dev --ignore-lock",
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "check": "astro check"
+    "check": "astro check",
+		"verify": "astro check && vitest run && astro build"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
