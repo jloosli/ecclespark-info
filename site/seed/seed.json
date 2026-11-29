@@ -47,7 +47,7 @@
 			"slug": "announcements",
 			"label": "Announcements",
 			"labelSingular": "Announcement",
-			"description": "Notices shown below the Broadcasts on the home page",
+			"description": "Announcements shown below the Broadcasts on the home page",
 			"routable": false,
 			"supports": [
 				"drafts",

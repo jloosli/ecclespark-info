@@ -7,7 +7,8 @@ ADR-0001). Editors manage two collections in the admin at `/_emdash/admin`:
 the first request to an empty database.
 
 **Do not deploy this site before the switch-over.** EmDash's setup wizard is
-unprotected: whoever reaches the admin first on a fresh database becomes Admin.
+unprotected: whoever reaches the admin first on a fresh database gets the Admin role, so
+claim the Admin role (as the Owner) straight after the first deploy.
 The switch-over, rollback, teardown and recovery steps are in
 [`docs/runbook.md`](../docs/runbook.md).
 

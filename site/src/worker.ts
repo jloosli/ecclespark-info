@@ -2,10 +2,11 @@ import handler, {
 	createScheduledHandler,
 	EmDashRoom,
 	EmDashRoomSite,
-	PluginBridge,
 } from "@emdash-cms/cloudflare/worker";
 
-export { EmDashRoom, EmDashRoomSite, PluginBridge };
+// EmDashRoom backs the EMDASH_ROOMS co-editing binding, and rooms call back into the site
+// through EmDashRoomSite. PluginBridge is left out: no sandboxed plugins, no Worker Loader.
+export { EmDashRoom, EmDashRoomSite };
 
 export default {
 	...handler,
