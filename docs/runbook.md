@@ -162,8 +162,8 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
 
 ### 3. Timezone and Go live (Browser)
 
-- [ ] **Settings → General Settings:** set **Timezone** to `America/Denver` and save.
-- [ ] **Site Status:** press **Go live**. The staging badge disappears.
+- [ ] **Settings → General** (the page is titled General Settings): under **Reading**, set **Timezone** to `America/Denver` and press **Save**.
+- [ ] On the same page, under **Site Status**, press **Go live**. Status changes from Staging to Live.
 
 ### 4. Enter the next Broadcast and check it (Phone)
 
@@ -172,11 +172,11 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
 
 ### 5. Register passkeys (Phone and laptop)
 
-- [ ] In your account's **Security → Passkeys**, add a passkey on your phone, then on your laptop.
+- [ ] Tap your round initial (top right) → **Security Settings** (also **Settings → Security**), then **Add Passkey**: once on your phone, then on your laptop.
 
 ### 6. Invite both Editors (Browser)
 
-- [ ] **Users → Invite User**, once per Editor, with the email of the **Google account they will sign in with** and the Editor role. Without an email provider, copy each invite link (single-use, expires after 7 days).
+- [ ] **Users → Invite User**, once per Editor: **Email address** of the **Google account they will sign in with**, **Role** Editor (it defaults to Author), then **Send Invite**. Without an email provider, copy each invite link (single-use, expires after 7 days).
 - [ ] Text each Editor their invite link together with the [Editor guide](editor-guide.md).
 
 ### 7. `www` redirect (Phone or Browser)
@@ -285,7 +285,7 @@ Note the **bookmark** from the first and the **Version ID** of the live deployme
 
 ## Owner lockout
 
-1. **Lost a passkey:** at `https://ecclespark.info/_emdash/admin`, choose **Sign in with Google** with your Google account, then add a new passkey under **Security → Passkeys** and remove the lost one.
+1. **Lost a passkey:** at `https://ecclespark.info/_emdash/admin`, tap **Google** (under "Or continue with") with your Google account, then add a new passkey under your round initial → **Security Settings** → **Add Passkey**, and remove the lost one.
 2. **Lost both passkeys and the Google account (last resort, unsupported):** promote a user directly in the database. Cloudflare has its own login, so this still works without Google. EmDash's roles are `users.role` **50 = Admin**, **40 = Editor**.
    - [ ] Take a bookmark first: `npx wrangler d1 time-travel info ecclespark-info`.
    - [ ] Look before changing anything (the schema can change between EmDash releases):
