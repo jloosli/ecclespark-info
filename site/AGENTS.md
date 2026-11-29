@@ -8,7 +8,7 @@ Announcement, Editor, Owner (never "stream", "notice", "Admin" for a person).
 ## Commands (from `site/`)
 
 ```sh
-npm run dev      # astro dev in the foreground; first run writes .env from .env.example
+npm run dev         # astro dev in the foreground; first run writes .env from .env.example
 npm run verify      # astro check + Vitest + astro build
 npm run test:smoke  # Playwright against astro dev on a throwaway database (CI runs both)
 ```

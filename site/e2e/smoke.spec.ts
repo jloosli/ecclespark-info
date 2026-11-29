@@ -19,6 +19,23 @@ function createEntry(
 	execFileSync("npx", args, { env: { ...process.env, EMDASH_URL: baseURL }, stdio: "pipe" });
 }
 
+function createBroadcast(
+	baseURL: string,
+	data: { title: string; starts_at: string; link: string },
+	options?: { draft?: boolean },
+) {
+	createEntry(baseURL, "broadcasts", data, options);
+}
+
+function createAnnouncement(baseURL: string, data: { title: string; body: string }) {
+	createEntry(baseURL, "announcements", data);
+}
+
+/** An ISO timestamp `offset` ms after `now`. */
+function isoFromNow(now: number, offset: number) {
+	return new Date(now + offset).toISOString();
+}
+
 // Finish EmDash setup without sample content, so the CLI can sign in through dev-bypass.
 test.beforeAll(async ({ request }) => {
 	const response = await request.get("/_emdash/api/setup/dev-bypass?content=0");
@@ -38,25 +55,24 @@ test("with no Broadcasts, the empty-state box appears", async ({ page }) => {
 });
 
 test("the home page shows the right Broadcasts and Announcements", async ({ page, baseURL }) => {
+	const url = baseURL!;
 	const now = Date.now();
-	const at = (offset: number) => new Date(now + offset).toISOString();
-	createEntry(baseURL!, "broadcasts", {
+	createBroadcast(url, {
 		title: "Tomorrow's Meeting",
-		starts_at: at(24 * HOUR),
+		starts_at: isoFromNow(now, 24 * HOUR),
 		link: "https://example.com/tomorrow",
 	});
-	createEntry(baseURL!, "broadcasts", {
+	createBroadcast(url, {
 		title: "Meeting from yesterday",
-		starts_at: at(-25 * HOUR),
+		starts_at: isoFromNow(now, -25 * HOUR),
 		link: "https://example.com/old",
 	});
-	createEntry(
-		baseURL!,
-		"broadcasts",
-		{ title: "Unpublished Meeting", starts_at: at(48 * HOUR), link: "https://example.com/draft" },
+	createBroadcast(
+		url,
+		{ title: "Unpublished Meeting", starts_at: isoFromNow(now, 48 * HOUR), link: "https://example.com/draft" },
 		{ draft: true },
 	);
-	createEntry(baseURL!, "announcements", {
+	createAnnouncement(url, {
 		title: "Smoke announcement",
 		body: "The **hall** is open early.",
 	});

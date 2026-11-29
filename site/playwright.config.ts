@@ -8,10 +8,8 @@ const SMOKE_STATE = ".wrangler/smoke";
 
 export default defineConfig({
 	testDir: "e2e",
-	fullyParallel: false,
 	workers: 1,
 	forbidOnly: !!process.env.CI,
-	retries: 0,
 	reporter: process.env.CI ? [["list"], ["github"]] : "list",
 	use: {
 		baseURL: `http://localhost:${PORT}`,
