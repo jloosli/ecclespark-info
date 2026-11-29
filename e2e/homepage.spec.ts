@@ -17,14 +17,11 @@ test.describe('Homepage', () => {
     );
   });
 
-  test('shows loading state then transitions to content', async ({ page }) => {
+  test('shows the Eccles Park Sacrament Zoom button', async ({ page }) => {
     await page.goto('/');
 
-    // The page should eventually show either broadcast results or a no-results message.
-    // We wait for one of the two terminal states to appear.
-    const results = page.locator('app-results');
-    const noResults = page.getByText('No upcoming broadcasts are scheduled');
-
-    await expect(results.or(noResults)).toBeVisible({ timeout: 15_000 });
+    const button = page.getByRole('link', { name: 'Eccles Park Sacrament' });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('href', 'https://zoom.us/j/94890487875');
   });
 });
