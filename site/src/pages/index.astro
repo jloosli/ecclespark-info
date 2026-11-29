@@ -1,0 +1,72 @@
+---
+import { getEmDashCollection } from "emdash";
+import Base from "../layouts/Base.astro";
+import Broadcasts from "../components/Broadcasts.astro";
+import Announcements from "../components/Announcements.astro";
+import { announcementsForPage } from "../lib/announcements";
+import { broadcastsForPage } from "../lib/broadcasts";
+
+// Visibility is decided here on every request, so the page must never be cached.
+Astro.response.headers.set("Cache-Control", "no-cache");
+
+const now = new Date();
+
+/** An ISO datetime field (EmDash returns custom datetimes as strings) as a Date, or null. */
+const toDate = (iso: string | null | undefined) => (iso ? new Date(iso) : null);
+
+/** What both visibility modules need from any entry: its published flag and publish date. */
+const entryState = (entry: { data: { status: string; publishedAt: Date | null } }) => ({
+	published: entry.data.status === "published",
+	publishedAt: entry.data.publishedAt,
+});
+
+// The query returns published entries only. Old Broadcasts are never deleted, so only load
+// recent ones: anything that started over 48 h ago is long past the 24 h rule in
+// lib/broadcasts.ts. (The range compares ISO strings, so the extra day absorbs any stored
+// UTC offset; the exact cutoff stays in the lib.)
+const recentCutoff = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
+const { entries, error } = await getEmDashCollection("broadcasts", {
+	where: { starts_at: { gte: recentCutoff } },
+	orderBy: { starts_at: "asc" },
+	limit: 50,
+});
+if (error) console.error("Could not load Broadcasts", error);
+const broadcasts = broadcastsForPage(
+	entries.map((entry) => ({
+		...entryState(entry),
+		title: entry.data.title,
+		startsAt: new Date(entry.data.starts_at),
+		link: entry.data.link,
+	})),
+	now,
+);
+
+const { entries: announcementEntries, error: announcementsError } = await getEmDashCollection(
+	"announcements",
+	{ orderBy: { published_at: "desc" } },
+);
+if (announcementsError) console.error("Could not load Announcements", announcementsError);
+const announcements = announcementsForPage(
+	announcementEntries.map((entry) => ({
+		...entryState(entry),
+		body: entry.data.body,
+		showUntil: toDate(entry.data.show_until),
+	})),
+	now,
+);
+---
+
+<Base>
+	<div class="column">
+		<Broadcasts {...broadcasts} loadFailed={Boolean(error)} />
+		<Announcements announcements={announcements} loadFailed={Boolean(announcementsError)} />
+	</div>
+</Base>
+
+<style>
+	.column {
+		max-width: 36rem;
+		margin: 0 auto;
+		padding: 1.5rem 1rem;
+	}
+</style>

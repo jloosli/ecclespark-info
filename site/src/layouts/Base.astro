@@ -1,0 +1,130 @@
+---
+import { getSiteSettings } from "emdash";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import { siteIdentity } from "../utils/site-identity";
+
+interface Props {
+	/** Shown before the site title in the tab; the home page leaves it out. */
+	title?: string;
+}
+
+const { title } = Astro.props;
+const { siteTitle, siteTagline } = siteIdentity(await getSiteSettings());
+const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: "custom",
+	pageType: "website",
+	title: fullTitle,
+	pageTitle: title ?? siteTitle,
+	description: siteTagline,
+	siteName: siteTitle,
+});
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{fullTitle}</title>
+		<EmDashHead page={pageCtx} />
+		<!-- Icons are static files in public/; leave EmDash's Settings favicon empty. -->
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+
+		<header class="site-header">
+			<div class="site-header__inner">
+				<h1 class="site-header__title">{siteTitle}</h1>
+				<p class="site-header__tagline">{siteTagline}</p>
+			</div>
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>
+
+<style is:global>
+	/* Base look ported from the Angular app's src/styles.css (Tailwind v4 defaults). */
+	:root {
+		--color-primary: oklch(28% 0.05 250);
+		--color-slate-50: oklch(98.4% 0.003 247.858);
+		--color-slate-100: oklch(96.8% 0.007 247.896);
+		--color-slate-900: oklch(20.8% 0.042 265.755);
+	}
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+	}
+	body {
+		margin: 0;
+		font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+		background-color: var(--color-slate-50);
+		color: var(--color-slate-900);
+	}
+	/* Small uppercase headings above the page's lists (Broadcasts.astro, Announcements.astro). */
+	.section-heading {
+		margin: 1.5rem 0 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.025em;
+		color: #64748b;
+	}
+	@media (prefers-color-scheme: dark) {
+		body {
+			background-color: var(--color-slate-900);
+			color: var(--color-slate-100);
+		}
+		.section-heading {
+			color: #94a3b8;
+		}
+	}
+</style>
+
+<style>
+	/* Ported from the Angular header: bg-primary text-white shadow-lg;
+	   inner max-w-4xl mx-auto px-6 py-8. */
+	.site-header {
+		background-color: var(--color-primary);
+		color: #fff;
+		box-shadow:
+			0 10px 15px -3px rgb(0 0 0 / 0.1),
+			0 4px 6px -4px rgb(0 0 0 / 0.1);
+	}
+	.site-header__inner {
+		max-width: 56rem;
+		margin-inline: auto;
+		padding: 2rem 1.5rem;
+	}
+	.site-header__title {
+		margin: 0;
+		font-size: 1.875rem;
+		line-height: 2.25rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+	}
+	.site-header__tagline {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 500;
+		color: rgb(255 255 255 / 0.7);
+	}
+</style>

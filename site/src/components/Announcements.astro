@@ -1,0 +1,90 @@
+---
+import type { PortableTextBlock } from "emdash";
+import { PortableText } from "emdash/ui";
+
+// Renders whatever announcementsForPage() returned; no visibility rules here.
+interface Props {
+	announcements: PortableTextBlock[][];
+	loadFailed?: boolean;
+}
+const { announcements, loadFailed = false } = Astro.props;
+---
+
+{
+	loadFailed && (
+		<p class="load-failed" role="alert">Couldn't load the announcements. Please refresh the page in a moment.</p>
+	)
+}
+
+{
+	announcements.length > 0 && (
+		<section aria-labelledby="announcements-heading">
+			<h3 class="section-heading" id="announcements-heading">
+				Announcements
+			</h3>
+			<ul class="announcements">
+				{announcements.map((body) => (
+					<li class="announcement">
+						<PortableText value={body} />
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}
+
+<style>
+	.load-failed {
+		margin: 1.5rem 0 0;
+		text-align: center;
+		font-size: 0.875rem;
+	}
+	/* Variant B of the public-page prototype, in plain CSS. */
+	.announcements {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.75rem;
+	}
+	.announcement {
+		border-radius: 0.75rem;
+		background: #fffbeb;
+		color: #0f172a;
+		border: 1px solid #fde68a;
+		padding: 1rem;
+		font-size: 0.875rem;
+	}
+	.announcement :global(p) {
+		margin: 0;
+	}
+	.announcement :global(p + p) {
+		margin-top: 0.5rem;
+	}
+	.announcement :global(ul) {
+		list-style: disc;
+		margin: 0.5rem 0 0;
+		padding-left: 1.25rem;
+	}
+	.announcement :global(ol) {
+		margin: 0.5rem 0 0;
+		padding-left: 1.25rem;
+	}
+	.announcement :global(strong) {
+		font-weight: 600;
+	}
+	.announcement :global(a) {
+		color: oklch(50% 0.17 220);
+		text-decoration: underline;
+	}
+	@media (prefers-color-scheme: dark) {
+		.announcement {
+			background: rgb(120 53 15 / 0.2);
+			color: #f1f5f9;
+			border-color: #92400e;
+		}
+		.announcement :global(a) {
+			color: oklch(72% 0.15 220);
+		}
+	}
+</style>
