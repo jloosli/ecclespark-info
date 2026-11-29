@@ -73,11 +73,12 @@ describe("broadcastsForPage", () => {
 		]);
 	});
 
-	it("gives the hero its link and Denver weekday, date, time and zone", () => {
+	it("gives the hero its link, start instant and Denver weekday, date, time and zone", () => {
 		const { hero } = broadcastsForPage([broadcast()], now);
 		expect(hero).toEqual({
 			title: "Sacrament Meeting",
 			link: "https://example.com/join",
+			startsAt: "2026-12-06T17:00:00.000Z",
 			weekday: "Sunday",
 			date: "December 6",
 			time: "10:00 AM",
@@ -101,6 +102,7 @@ describe("broadcastsForPage", () => {
 			{
 				title: "Christmas program",
 				link: "https://example.com/christmas",
+				startsAt: "2026-12-20T18:30:00.000Z",
 				weekday: "Sunday",
 				date: "December 20",
 				time: "11:30 AM",

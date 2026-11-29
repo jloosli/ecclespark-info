@@ -12,6 +12,8 @@ export interface Broadcast {
 export interface ShownBroadcast {
 	title: string;
 	link: string;
+	/** The start as an ISO instant, for the browser's "where you are" line. */
+	startsAt: string;
 	/** e.g. "Sunday" */
 	weekday: string;
 	/** e.g. "December 6" */
@@ -60,6 +62,7 @@ function toShown(broadcast: Broadcast): ShownBroadcast {
 	return {
 		title: broadcast.title,
 		link: broadcast.link,
+		startsAt: broadcast.startsAt.toISOString(),
 		weekday: part(day, "weekday"),
 		date: `${part(day, "month")} ${part(day, "day")}`,
 		time: `${part(time, "hour")}:${part(time, "minute")} ${part(time, "dayPeriod")}`,
