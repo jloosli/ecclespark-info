@@ -24,7 +24,7 @@ describe('App', () => {
     expect(compiled.querySelector('app-header')).toBeTruthy();
   });
 
-  it('should render the broadcasts component', async () => {
+  it('should render the home page with the Zoom link', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -33,6 +33,6 @@ describe('App', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-broadcasts')).toBeTruthy();
+    expect(compiled.querySelector('app-home a[href^="https://zoom.us/"]')).toBeTruthy();
   });
 });
