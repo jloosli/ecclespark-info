@@ -7,7 +7,11 @@ import { google } from "emdash/auth/providers/google";
 
 export default defineConfig({
 	output: "server",
-	adapter: cloudflare(),
+	// The Playwright smoke test sets EMDASH_SMOKE_STATE so its throwaway database doesn't
+	// touch the one under .wrangler/state that `npm run dev` uses.
+	adapter: cloudflare({
+		persistState: process.env.EMDASH_SMOKE_STATE ? { path: process.env.EMDASH_SMOKE_STATE } : true,
+	}),
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,

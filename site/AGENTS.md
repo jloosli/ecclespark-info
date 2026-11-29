@@ -9,7 +9,8 @@ Announcement, Editor, Owner (never "stream", "notice", "Admin" for a person).
 
 ```sh
 npm run dev      # astro dev in the foreground; first run writes .env from .env.example
-npm run verify   # astro check + Vitest + astro build (what CI runs)
+npm run verify      # astro check + Vitest + astro build
+npm run test:smoke  # Playwright against astro dev on a throwaway database (CI runs both)
 ```
 
 Running the admin, creating test content, or driving a browser locally: read `../docs/agents/emdash-dev.md` first.
