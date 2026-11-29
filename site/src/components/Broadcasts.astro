@@ -17,6 +17,7 @@ const { hero, alsoComingUp } = Astro.props;
 			<p class="hero-time">
 				{hero.time} <span class="zone">{hero.zone}</span>
 			</p>
+			<p class="hero-visitor" data-visitor-line data-starts-at={hero.startsAt} hidden />
 			<a class="join" href={hero.link} target="_blank" rel="noopener noreferrer">
 				Join the broadcast
 			</a>
@@ -54,6 +55,25 @@ const { hero, alsoComingUp } = Astro.props;
 	)
 }
 
+<script>
+	// Fills in the hero's "where you are" line only when the visitor's clock differs from
+	// Mountain Time. In Mountain Time, or with JavaScript off, the line stays hidden.
+	import { visitorZoneLine } from "../lib/visitor-zone";
+
+	const line = document.querySelector<HTMLElement>("[data-visitor-line]");
+	const startsAt = line?.dataset.startsAt;
+	if (line && startsAt) {
+		const text = visitorZoneLine(
+			new Date(startsAt),
+			Intl.DateTimeFormat().resolvedOptions().timeZone,
+		);
+		if (text) {
+			line.textContent = text;
+			line.hidden = false;
+		}
+	}
+</script>
+
 <style>
 	/* Variant B of the public-page prototype, in plain CSS. */
 	.hero {
@@ -87,6 +107,11 @@ const { hero, alsoComingUp } = Astro.props;
 		font-size: 1.875rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
+	}
+	.hero-visitor {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+		color: #64748b;
 	}
 	.zone {
 		font-size: 0.875rem;
@@ -190,6 +215,7 @@ const { hero, alsoComingUp } = Astro.props;
 			color: #cbd5e1;
 		}
 		.zone,
+		.hero-visitor,
 		.row-when,
 		.section-heading {
 			color: #94a3b8;
