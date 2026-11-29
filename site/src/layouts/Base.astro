@@ -1,5 +1,5 @@
 ---
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
@@ -16,16 +16,12 @@ interface Props {
 
 const { title, pageTitle, description, image, canonical, content } =
 	Astro.props;
-const [settingsResult, menuResult] = await Promise.all([
-	getSiteSettingsWithCacheHint(),
-	getMenuWithCacheHint("primary"),
-]);
+const settingsResult = await getSiteSettingsWithCacheHint();
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
-	Astro.cache.set(menuResult.cacheHint);
 }
 
-const { siteTitle, siteTagline, siteLogo } = resolveStarterSiteIdentity(
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(
 	settingsResult.data,
 );
 const titleIncludesSiteName =
@@ -34,7 +30,6 @@ const titleIncludesSiteName =
 	title.endsWith(` — ${siteTitle}`);
 const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 const pageDescription = description ?? siteTagline;
-const menu = menuResult.data;
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -57,37 +52,22 @@ const pageCtx = createPublicPageContext({
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
+		<!-- Icons are static files in public/; leave EmDash's Settings favicon empty. -->
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 
-		<header>
-			<nav>
-				<a href="/">
-					{
-						siteLogo ? (
-							<img
-								src={siteLogo.url}
-								alt={siteLogo.alt || siteTitle}
-								style="height:48px;width:auto;margin:-8px 0;display:block;"
-							/>
-						) : (
-							siteTitle
-						)
-					}
-				</a>
-				{
-					menu?.items.map((item) => (
-						<a
-							href={item.url}
-							target={item.target}
-							rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-						>
-							{item.label}
-						</a>
-					))
-				}
-			</nav>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<h1 class="site-header__title">{siteTitle}</h1>
+				<p class="site-header__tagline">{siteTagline}</p>
+			</div>
 		</header>
 
 		<main>
@@ -97,3 +77,63 @@ const pageCtx = createPublicPageContext({
 		<EmDashBodyEnd page={pageCtx} />
 	</body>
 </html>
+
+<style is:global>
+	/* Base look ported from the Angular app's src/styles.css (Tailwind v4 defaults). */
+	:root {
+		--color-primary: oklch(28% 0.05 250);
+		--color-slate-50: oklch(98.4% 0.003 247.858);
+		--color-slate-100: oklch(96.8% 0.007 247.896);
+		--color-slate-900: oklch(20.8% 0.042 265.755);
+	}
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+	}
+	body {
+		margin: 0;
+		font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+		background-color: var(--color-slate-50);
+		color: var(--color-slate-900);
+	}
+	@media (prefers-color-scheme: dark) {
+		body {
+			background-color: var(--color-slate-900);
+			color: var(--color-slate-100);
+		}
+	}
+</style>
+
+<style>
+	/* Ported from the Angular header: bg-primary text-white shadow-lg;
+	   inner max-w-4xl mx-auto px-6 py-8. */
+	.site-header {
+		background-color: var(--color-primary);
+		color: #fff;
+		box-shadow:
+			0 10px 15px -3px rgb(0 0 0 / 0.1),
+			0 4px 6px -4px rgb(0 0 0 / 0.1);
+	}
+	.site-header__inner {
+		max-width: 56rem;
+		margin-inline: auto;
+		padding: 2rem 1.5rem;
+	}
+	.site-header__title {
+		margin: 0;
+		font-size: 1.875rem;
+		line-height: 2.25rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+	}
+	.site-header__tagline {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 500;
+		color: rgb(255 255 255 / 0.7);
+	}
+</style>
