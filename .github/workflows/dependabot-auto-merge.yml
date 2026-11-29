@@ -16,15 +16,32 @@ jobs:
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
+      # EmDash and Astro updates wait for the Owner. The group covers version
+      # updates; the name check also catches ungrouped (security) updates.
+      - name: Hold EmDash/Astro updates for the Owner
+        id: hold
+        env:
+          GROUP: ${{ steps.metadata.outputs.dependency-group }}
+          NAMES: ${{ steps.metadata.outputs.dependency-names }}
+        run: |
+          hold=false
+          if [ "$GROUP" = "emdash-astro" ]; then hold=true; fi
+          for name in ${NAMES//,/ }; do
+            case "$name" in
+              emdash|@emdash-cms/*|astro|@astrojs/*) hold=true ;;
+            esac
+          done
+          echo "hold=$hold" >> "$GITHUB_OUTPUT"
+
       - name: Auto-approve patch/minor updates
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.hold.outputs.hold != 'true'
         run: gh pr review --approve "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable auto-merge
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major' && steps.hold.outputs.hold != 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

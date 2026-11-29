@@ -29,3 +29,16 @@ updates:
     directory: "/functions/"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/site/"
+    schedule:
+      interval: "weekly"
+    groups:
+      # EmDash and Astro move together and wait for the Owner: the auto-merge
+      # workflow skips this group (matched by name there, so keep them in sync).
+      emdash-astro:
+        patterns:
+          - "emdash"
+          - "@emdash-cms/*"
+          - "astro"
+          - "@astrojs/*"
