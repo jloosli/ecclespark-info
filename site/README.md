@@ -8,6 +8,8 @@ the first request to an empty database.
 
 **Do not deploy this site before the switch-over.** EmDash's setup wizard is
 unprotected: whoever reaches the admin first on a fresh database becomes Admin.
+The switch-over, rollback, teardown and recovery steps are in
+[`docs/runbook.md`](../docs/runbook.md).
 
 ## Commands (run from `site/`)
 
