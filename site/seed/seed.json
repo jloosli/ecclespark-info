@@ -1,0 +1,76 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Eccles Park",
+		"description": "Weekly Broadcast links and Announcements for the Eccles Park Ward",
+		"author": "Eccles Park Ward"
+	},
+	"settings": {
+		"title": "Eccles Park Ward Information",
+		"tagline": "The Church of Jesus Christ of Latter-day Saints",
+		"timezone": "America/Denver"
+	},
+	"collections": [
+		{
+			"slug": "broadcasts",
+			"label": "Broadcasts",
+			"labelSingular": "Broadcast",
+			"description": "The link to each Meeting's Broadcast (Zoom, YouTube or any other URL)",
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "starts_at",
+					"label": "Starts at",
+					"type": "datetime",
+					"required": true
+				},
+				{
+					"slug": "link",
+					"label": "Link",
+					"type": "url",
+					"required": true
+				}
+			]
+		},
+		{
+			"slug": "announcements",
+			"label": "Announcements",
+			"labelSingular": "Announcement",
+			"description": "Notices shown below the Broadcasts on the home page",
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Internal title (not shown on the site)",
+					"type": "string"
+				},
+				{
+					"slug": "body",
+					"label": "Body",
+					"type": "portableText",
+					"required": true
+				},
+				{
+					"slug": "show_until",
+					"label": "Show until",
+					"type": "datetime"
+				}
+			]
+		}
+	]
+}

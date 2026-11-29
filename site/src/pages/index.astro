@@ -1,0 +1,14 @@
+---
+import { getSiteSettings } from "emdash";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+
+// Placeholder until the public page (Broadcasts and Announcements) is built.
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
+Astro.response.headers.set("Cache-Control", "no-cache");
+---
+
+<Base title={siteTitle} description={siteTagline}>
+	<h1>{siteTitle}</h1>
+	<p>The Broadcast link for the next Meeting will appear here.</p>
+</Base>
