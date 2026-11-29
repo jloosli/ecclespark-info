@@ -5,9 +5,16 @@ import { PortableText } from "emdash/ui";
 // Renders whatever announcementsForPage() returned; no visibility rules here.
 interface Props {
 	announcements: PortableTextBlock[][];
+	loadFailed?: boolean;
 }
-const { announcements } = Astro.props;
+const { announcements, loadFailed = false } = Astro.props;
 ---
+
+{
+	loadFailed && (
+		<p class="load-failed" role="alert">Couldn't load the announcements. Please refresh the page in a moment.</p>
+	)
+}
 
 {
 	announcements.length > 0 && (
@@ -27,6 +34,11 @@ const { announcements } = Astro.props;
 }
 
 <style>
+	.load-failed {
+		margin: 1.5rem 0 0;
+		text-align: center;
+		font-size: 0.875rem;
+	}
 	/* Variant B of the public-page prototype, in plain CSS. */
 	.announcements {
 		list-style: none;

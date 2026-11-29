@@ -2,12 +2,17 @@
 import type { BroadcastsForPage } from "../lib/broadcasts";
 
 // Renders whatever broadcastsForPage() returned; no visibility rules here.
-type Props = BroadcastsForPage;
-const { hero, alsoComingUp } = Astro.props;
+type Props = BroadcastsForPage & { loadFailed?: boolean };
+const { hero, alsoComingUp, loadFailed = false } = Astro.props;
 ---
 
 {
-	hero ? (
+	loadFailed ? (
+		<section class="empty" role="alert">
+			<p class="empty-lead">Couldn't load the broadcast.</p>
+			<p class="empty-more">Please refresh the page in a moment.</p>
+		</section>
+	) : hero ? (
 		<section class="hero" aria-labelledby="hero-heading">
 			<p class="eyebrow" id="hero-heading">This week's broadcast</p>
 			<h2 class="hero-title">{hero.title}</h2>
@@ -91,7 +96,7 @@ const { hero, alsoComingUp } = Astro.props;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
-		color: oklch(62% 0.17 220);
+		color: #0369a1;
 	}
 	.hero-title {
 		margin: 0.5rem 0 0;
@@ -184,7 +189,7 @@ const { hero, alsoComingUp } = Astro.props;
 		color: #64748b;
 	}
 	.arrow {
-		color: oklch(62% 0.17 220);
+		color: #0369a1;
 	}
 	@media (prefers-color-scheme: dark) {
 		.hero,
@@ -199,8 +204,15 @@ const { hero, alsoComingUp } = Astro.props;
 		.rows a:hover {
 			background: #334155;
 		}
+		.eyebrow,
+		.arrow {
+			color: #7dd3fc;
+		}
 		.join {
-			background: oklch(62% 0.17 220);
+			background: #0369a1;
+		}
+		.join:hover {
+			background: #075985;
 		}
 		.empty {
 			border-color: #475569;

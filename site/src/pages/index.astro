@@ -20,9 +20,15 @@ const entryState = (entry: { data: { status: string; publishedAt: Date | null } 
 	publishedAt: entry.data.publishedAt,
 });
 
-// The query returns published entries only.
+// The query returns published entries only. Old Broadcasts are never deleted, so only load
+// recent ones: anything that started over 48 h ago is long past the 24 h rule in
+// lib/broadcasts.ts. (The range compares ISO strings, so the extra day absorbs any stored
+// UTC offset; the exact cutoff stays in the lib.)
+const recentCutoff = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
 const { entries, error } = await getEmDashCollection("broadcasts", {
+	where: { starts_at: { gte: recentCutoff } },
 	orderBy: { starts_at: "asc" },
+	limit: 50,
 });
 if (error) console.error("Could not load Broadcasts", error);
 const broadcasts = broadcastsForPage(
@@ -52,8 +58,8 @@ const announcements = announcementsForPage(
 
 <Base>
 	<div class="column">
-		<Broadcasts {...broadcasts} />
-		<Announcements announcements={announcements} />
+		<Broadcasts {...broadcasts} loadFailed={Boolean(error)} />
+		<Announcements announcements={announcements} loadFailed={Boolean(announcementsError)} />
 	</div>
 </Base>
 

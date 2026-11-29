@@ -177,7 +177,8 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
 ### 6. Invite both Editors (Browser)
 
 - [ ] **Users → Invite User**, once per Editor: **Email address** of the **Google account they will sign in with**, **Role** Editor (it defaults to Author), then **Send Invite**. Without an email provider, copy each invite link (single-use, expires after 7 days).
-- [ ] Text each Editor their invite link together with the [Editor guide](editor-guide.md).
+- [ ] Before sending it, replace the `<Owner's name and phone number>` placeholder at the end of the [Editor guide](editor-guide.md) with your name and number (in the copy you text; keep the repo copy free of personal details if you prefer).
+- [ ] Text each Editor their invite link together with the Editor guide.
 
 ### 7. `www` redirect (Phone or Browser)
 
