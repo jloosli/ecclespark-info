@@ -1,10 +1,9 @@
 name: Site
 
+# Pull requests aren't path-filtered, so `test` reports on every PR and can be a
+# required check on main (it gates Dependabot auto-merge). Pushes to main are.
 on:
   pull_request:
-    paths:
-      - 'site/**'
-      - '.github/workflows/site.yml'
   push:
     branches: [main]
     paths:

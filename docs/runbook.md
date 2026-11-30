@@ -201,7 +201,7 @@ When the deploy-job PR is ready:
   gh secret set CLOUDFLARE_API_TOKEN -R jloosli/ecclespark-info
   gh secret set CLOUDFLARE_ACCOUNT_ID -R jloosli/ecclespark-info
   ```
-- [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it already runs on every PR that touches `site/`, so you can do this any time).
+- [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
 - [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` deploys, and the job writes the Time Travel bookmark and the live Worker version into its summary before deploying.
 
 ## Rollback window (2 weeks)

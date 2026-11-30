@@ -1,4 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 // Runs against a fresh database (see playwright.config.ts), in order: the empty state is
@@ -6,6 +9,11 @@ import { expect, test } from "@playwright/test";
 test.describe.configure({ mode: "serial" });
 
 const HOUR = 60 * 60 * 1000;
+
+// The CLI prefers EMDASH_TOKEN, then a token saved by `emdash login`, over dev-bypass. Either
+// belongs to the developer's own dev database, not this fresh one, so give it neither.
+const { EMDASH_TOKEN: _token, ...cliEnv } = process.env;
+const cliConfigHome = mkdtempSync(join(tmpdir(), "emdash-smoke-"));
 
 /** Creates a content entry through `emdash content create`, as an Editor's API calls would. */
 function createEntry(
@@ -16,7 +24,12 @@ function createEntry(
 ) {
 	const args = ["emdash", "content", "create", collection, "--json", "--data", JSON.stringify(data)];
 	if (draft) args.push("--draft");
-	execFileSync("npx", args, { env: { ...process.env, EMDASH_URL: baseURL }, stdio: "pipe" });
+	execFileSync("npx", args, {
+		env: { ...cliEnv, EMDASH_URL: baseURL, XDG_CONFIG_HOME: cliConfigHome },
+		stdio: "pipe",
+		// execFileSync blocks Playwright's own timeout, so a stuck call needs its own limit.
+		timeout: 30_000,
+	});
 }
 
 function createBroadcast(
@@ -55,6 +68,8 @@ test("with no Broadcasts, the empty-state box appears", async ({ page }) => {
 });
 
 test("the home page shows the right Broadcasts and Announcements", async ({ page, baseURL }) => {
+	// Four CLI calls against a cold dev server can outlast the default 30 s.
+	test.setTimeout(150_000);
 	const url = baseURL!;
 	const now = Date.now();
 	createBroadcast(url, {
