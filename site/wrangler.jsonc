@@ -7,6 +7,8 @@
 	// No workers.dev URL and no routes or Custom Domain: the site is never reachable
 	// before the switch-over, when the Owner adds the Custom Domain.
 	"workers_dev": false,
+	// The switch-over: ecclespark.info is a Custom Domain of this Worker.
+	"routes": [{ "pattern": "ecclespark.info", "custom_domain": true }],
 	"vars": {
 		// Passkeys, CSRF and the Google OAuth redirect are bound to this origin.
 		"EMDASH_SITE_URL": "https://ecclespark.info",

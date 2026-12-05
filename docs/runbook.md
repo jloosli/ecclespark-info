@@ -144,6 +144,7 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
   ```jsonc
   "routes": [{ "pattern": "ecclespark.info", "custom_domain": true }],
   ```
+- [ ] In the Cloudflare dashboard, **DNS → Records**: delete the apex `A ecclespark.info → 199.36.158.100` record (Firebase). Leave the `TXT` record. Wrangler won't take over a hostname that already has a DNS record (it fails with `code: 100117`), and the site is down from here until the deploy finishes, so go straight on.
 - [ ] Build and deploy from that branch:
   ```sh
   cd site
@@ -151,7 +152,7 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
   npm run build
   npx wrangler deploy
   ```
-- [ ] Wrangler says the domain already has a conflicting DNS record (the Firebase A record) and asks whether to point it at this Worker instead. Answer **yes**. This is the cutover.
+- [ ] Wrangler attaches `ecclespark.info` as the Worker's Custom Domain. This is the cutover. If the page shows a certificate error or the old site, wait a minute or two and reload.
 - [ ] Note the Version ID that `wrangler deploy` prints.
 
 ### 2. Claim the Admin role (as the Owner), immediately (Phone or Browser)
