@@ -43,3 +43,68 @@ jobs:
           name: playwright-traces
           path: site/test-results/
           retention-days: 7
+
+  # Pushes to main only (the workflow's paths filter above applies to this job too).
+  # No migration or seed step: EmDash applies both on the first request after a deploy.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: site-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: site
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Taken before the deploy, because EmDash migrates D1 on the first request after it.
+      # If either command fails, the job stops here and nothing is deployed.
+      # `deployments status --json` prints the live deployment; its versions carry the traffic split
+      # (one version at 100% unless a gradual deploy is in progress). Its stderr goes to the log.
+      - name: Record the D1 Time Travel bookmark and the live Worker version
+        run: |
+          bookmark=$(npx wrangler d1 time-travel info ecclespark-info 2>&1) || { echo "$bookmark"; exit 1; }
+          live_deployment=$(npx wrangler deployments status --json) || exit 1
+          live_versions=$(jq -er '.versions[] | "- `\(.version_id)` (\(.percentage)%)"' <<<"$live_deployment") || { echo "$live_deployment"; exit 1; }
+          deployments=$(npx wrangler deployments list 2>&1) || { echo "$deployments"; exit 1; }
+          fence='```'
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## Before deploying ${GITHUB_SHA::7}
+
+          To undo this deploy, see "Roll back a bad deploy" in docs/runbook.md:
+          \`npx wrangler rollback <version-id>\`, then
+          \`npx wrangler d1 time-travel restore ecclespark-info --bookmark=<bookmark>\`.
+
+          ### D1 Time Travel bookmark (ecclespark-info)
+          $fence
+          $bookmark
+          $fence
+
+          ### Live Worker version ID
+          $live_versions
+
+          ### Worker deployments (the most recent one is live)
+          $fence
+          $deployments
+          $fence
+          EOF
+          echo "$bookmark"
+          echo "$live_versions"
+          echo "$deployments"
+
+      - run: npx wrangler deploy

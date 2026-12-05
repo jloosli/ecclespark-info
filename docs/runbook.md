@@ -202,7 +202,9 @@ When the deploy-job PR is ready:
   gh secret set CLOUDFLARE_ACCOUNT_ID -R jloosli/ecclespark-info
   ```
 - [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
-- [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` deploys, and the job writes the Time Travel bookmark and the live Worker version into its summary before deploying.
+- [ ] Check that the `routes` PR from Monday step 1 is merged, so the job deploys with the Custom Domain in its config.
+- [ ] Merge the deploy-job PR. It changes the `Site` workflow, so that merge itself runs `test` and then the first CI deploy of `main`. From then on every merge to `main` that touches `site/` (or the workflow) does the same; pull requests never deploy.
+- [ ] Open that first run's **Summary** in the Actions tab. Before deploying, the `deploy` job writes the D1 Time Travel bookmark (`wrangler d1 time-travel info ecclespark-info`), the live Worker version ID (`wrangler deployments status --json`) and the Worker deployments (`wrangler deployments list`) there, which is what "Roll back a bad deploy" below needs. If any of those commands fails (a bad token or account ID, say), the job stops and nothing is deployed.
 
 ## Rollback window (2 weeks)
 
