@@ -11,12 +11,12 @@
 		// Passkeys, CSRF and the Google OAuth redirect are bound to this origin.
 		"EMDASH_SITE_URL": "https://ecclespark.info",
 	},
-	// The Owner fills in database_id and the KV id before the first deploy.
+	// IDs from `wrangler d1 create` and `wrangler kv namespace create` (identifiers, not secrets).
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "ecclespark-info",
-			// "database_id": "<D1 database ID>",
+			"database_id": "aab76e7d-718b-4f48-86b1-0d10e098335c",
 		},
 	],
 	"r2_buckets": [
@@ -29,7 +29,7 @@
 	"kv_namespaces": [
 		{
 			"binding": "SESSION",
-			// "id": "<KV namespace ID>",
+			"id": "fa330b45820248c98843637164614f72",
 		},
 	],
 	// Co-editing rooms, one Durable Object per entry being edited
