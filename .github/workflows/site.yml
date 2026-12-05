@@ -52,16 +52,14 @@ jobs:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # One deploy at a time, in push order; never cancel one half-way.
+    # One deploy at a time, and a running one is never cancelled. A newer push
+    # replaces one still waiting, so the newest code is what gets deployed.
     concurrency:
       group: site-deploy
       cancel-in-progress: false
     defaults:
       run:
         working-directory: site
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,19 +76,25 @@ jobs:
       # Taken right before deploying, because EmDash migrates the database on the
       # first request after it. If either command fails, nothing is deployed.
       - name: Record the D1 bookmark and the live version in the job summary
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE: ecclespark-info
         run: |
-          time_travel=$(npx wrangler d1 time-travel info ecclespark-info)
-          deployments=$(npx wrangler deployments list)
+          time_travel=$(npx wrangler d1 time-travel info "$DATABASE")
           {
             echo "## Rollback points before deploying ${GITHUB_SHA::7}"
             echo
             echo "See \`docs/runbook.md\` → Roll back a bad deploy."
             echo
-            echo "### D1 Time Travel bookmark (\`wrangler d1 time-travel info ecclespark-info\`)"
+            echo "### D1 Time Travel bookmark (\`wrangler d1 time-travel info $DATABASE\`)"
             echo
             echo '```'
             echo "$time_travel"
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          deployments=$(npx wrangler deployments list)
+          {
             echo
             echo "### Live Worker version (\`wrangler deployments list\`; the newest is live)"
             echo
@@ -100,4 +104,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
