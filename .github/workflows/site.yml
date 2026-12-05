@@ -1,7 +1,8 @@
 name: Site
 
 # Pull requests aren't path-filtered, so `test` reports on every PR and can be a
-# required check on main (it gates Dependabot auto-merge). Pushes to main are.
+# required check on main (it gates Dependabot auto-merge). Pushes to main are, and
+# each one that passes `test` deploys.
 on:
   pull_request:
   push:
@@ -43,3 +44,95 @@ jobs:
           name: playwright-traces
           path: site/test-results/
           retention-days: 7
+
+  # Deploys every push to main that touches the site (see the path filter above),
+  # once `test` has passed. No preview deploys, and no migration or seed step:
+  # EmDash applies both on the first request after a deploy.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One deploy at a time, and a running one is never cancelled. A newer push
+    # replaces one still waiting. Runs join the group only once their own `test`
+    # has passed, so not in push order: the "newer" step below stops an older
+    # push from deploying over a newer one.
+    concurrency:
+      group: site-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A newer commit on main that touches the site has its own run, which deploys
+      # it (or already has). Deploying this one would put older code live.
+      - name: Skip if a newer site change is on main
+        id: newer
+        working-directory: .
+        run: |
+          git fetch --quiet origin main
+          newer=$(git log --oneline "$GITHUB_SHA..origin/main" -- site .github/workflows/site.yml)
+          if [ -n "$newer" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Not deployed: newer site changes are on main"
+              echo
+              echo '```'
+              echo "$newer"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.newer.outputs.skip != 'true'
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+
+      - if: steps.newer.outputs.skip != 'true'
+        run: npm ci
+
+      - if: steps.newer.outputs.skip != 'true'
+        run: npm run build
+
+      # Taken right before deploying, because EmDash migrates the database on the
+      # first request after it. If either command fails, nothing is deployed.
+      - name: Record the D1 bookmark and the live version in the job summary
+        if: steps.newer.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE: ecclespark-info
+        run: |
+          time_travel=$(npx wrangler d1 time-travel info "$DATABASE")
+          {
+            echo "## Rollback points before deploying ${GITHUB_SHA::7}"
+            echo
+            echo "See \`docs/runbook.md\` → Roll back a bad deploy."
+            echo
+            echo "### D1 Time Travel bookmark (\`wrangler d1 time-travel info $DATABASE\`)"
+            echo
+            echo '```'
+            echo "$time_travel"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          deployments=$(npx wrangler deployments list)
+          {
+            echo
+            echo "### Live Worker version (\`wrangler deployments list\`; the newest is live)"
+            echo
+            echo '```'
+            echo "$deployments"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy
+        if: steps.newer.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
