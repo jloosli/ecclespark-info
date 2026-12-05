@@ -202,7 +202,7 @@ When the deploy-job PR is ready:
   gh secret set CLOUDFLARE_ACCOUNT_ID -R jloosli/ecclespark-info
   ```
 - [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
-- [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` (or `.github/workflows/site.yml`) runs the `deploy` job in the `Site` workflow once `test` passes. Before `wrangler deploy`, the job writes the Time Travel bookmark and the live Worker version into the run's **Summary** page; if it can't get them, it doesn't deploy. Deploys run one at a time; if several merges land close together, a waiting deploy is replaced by the newer one, so the newest code goes live. Pull requests never deploy.
+- [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` (or `.github/workflows/site.yml`) runs the `deploy` job in the `Site` workflow once `test` passes. Before `wrangler deploy`, the job writes the Time Travel bookmark and the live Worker version into the run's **Summary** page; if it can't get them, it doesn't deploy. Deploys run one at a time; if several merges land close together, a waiting deploy is replaced by the newer one, and a run whose commit is no longer the newest site change on `main` skips its deploy (its summary says so), so older code never replaces newer. Pull requests never deploy.
 
 ## Rollback window (2 weeks)
 

@@ -53,7 +53,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # One deploy at a time, and a running one is never cancelled. A newer push
-    # replaces one still waiting, so the newest code is what gets deployed.
+    # replaces one still waiting. Runs join the group only once their own `test`
+    # has passed, so not in push order: the "newer" step below stops an older
+    # push from deploying over a newer one.
     concurrency:
       group: site-deploy
       cancel-in-progress: false
@@ -62,20 +64,45 @@ jobs:
         working-directory: site
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A newer commit on main that touches the site has its own run, which deploys
+      # it (or already has). Deploying this one would put older code live.
+      - name: Skip if a newer site change is on main
+        id: newer
+        working-directory: .
+        run: |
+          git fetch --quiet origin main
+          newer=$(git log --oneline "$GITHUB_SHA..origin/main" -- site .github/workflows/site.yml)
+          if [ -n "$newer" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Not deployed: newer site changes are on main"
+              echo
+              echo '```'
+              echo "$newer"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - uses: actions/setup-node@v4
+        if: steps.newer.outputs.skip != 'true'
         with:
           node-version: '24'
           cache: 'npm'
           cache-dependency-path: site/package-lock.json
 
-      - run: npm ci
+      - if: steps.newer.outputs.skip != 'true'
+        run: npm ci
 
-      - run: npm run build
+      - if: steps.newer.outputs.skip != 'true'
+        run: npm run build
 
       # Taken right before deploying, because EmDash migrates the database on the
       # first request after it. If either command fails, nothing is deployed.
       - name: Record the D1 bookmark and the live version in the job summary
+        if: steps.newer.outputs.skip != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -104,6 +131,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy
+        if: steps.newer.outputs.skip != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
