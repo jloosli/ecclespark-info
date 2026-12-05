@@ -12,7 +12,7 @@ How to read the steps:
 
 ## Names used everywhere
 
-These match `site/wrangler.jsonc` and `site/astro.config.mjs`. If you change one there, change it here.
+These match `site/wrangler.jsonc`, `site/astro.config.mjs` and the deploy job in `.github/workflows/site.yml`. If you change one there, change it here.
 
 | Thing | Name |
 | --- | --- |
@@ -202,7 +202,7 @@ When the deploy-job PR is ready:
   gh secret set CLOUDFLARE_ACCOUNT_ID -R jloosli/ecclespark-info
   ```
 - [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
-- [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` deploys, and the job writes the Time Travel bookmark and the live Worker version into its summary before deploying.
+- [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` (or `.github/workflows/site.yml`) runs the `deploy` job in the `Site` workflow once `test` passes. Before `wrangler deploy`, the job writes the Time Travel bookmark and the live Worker version into the run's **Summary** page; if it can't get them, it doesn't deploy. Deploys run one at a time; if several merges land close together, a waiting deploy is replaced by the newer one, and a run whose commit is no longer the newest site change on `main` skips its deploy (its summary says so), so older code never replaces newer. Pull requests never deploy.
 
 ## Rollback window (2 weeks)
 
@@ -212,7 +212,7 @@ If something serious goes wrong in the 2 weeks after the switch-over, go back to
 - [ ] **DNS → Records:** restore apex `A ecclespark.info → 199.36.158.100`, DNS only or Proxied as noted in the DNS re-check. Leave the `TXT` record as it is.
 - [ ] Open `https://ecclespark.info` and check the old site is back (it may take a few minutes).
 - [ ] Re-enter the current Broadcast in the old setup page at `https://ecclespark.info/setup`.
-- [ ] Remove the `routes` block from `site/wrangler.jsonc` in a PR, and pause the deploy job if it is already merged (`gh workflow disable <site workflow file> -R jloosli/ecclespark-info`), so a later deploy can't take the domain back.
+- [ ] Remove the `routes` block from `site/wrangler.jsonc` in a PR, and pause the deploy job if it is already merged (`gh workflow disable site.yml -R jloosli/ecclespark-info`), so a later deploy can't take the domain back.
 - [ ] The `www` redirect can stay: it sends visitors to the bare domain, whichever site serves it.
 
 ## Teardown, after the window
