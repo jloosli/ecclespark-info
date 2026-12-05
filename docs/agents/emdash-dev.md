@@ -8,6 +8,7 @@ Reference for running the EmDash admin, creating test content, and driving a bro
 - Google sign-in reads `EMDASH_OAUTH_GOOGLE_CLIENT_ID` / `_SECRET` from `site/.env`. Without them, `/_emdash/api/auth/oauth/google` 302s to `login?error=provider_not_configured`.
 - Fresh database: delete `.wrangler/`. The seed applies on the first request.
 - Built Worker against the same local database: `npm run build`, then `npx wrangler dev -c dist/server/wrangler.json --port N --persist-to .wrangler/state`. Dev-bypass returns 403 there, so create content under `astro dev` first.
+- Smoke test: `npm run test:smoke` starts its own `astro dev` on port 4321 (stop yours first) with `EMDASH_SMOKE_STATE=.wrangler/smoke`, a throwaway database wiped on every run, so `.wrangler/state` is left alone. Failure traces land in `test-results/`.
 - Stop dev servers you start. A backgrounded `astro dev` is stopped with TaskStop or `pkill -f 'astro.mjs dev'`.
 
 ## Signing in and the API

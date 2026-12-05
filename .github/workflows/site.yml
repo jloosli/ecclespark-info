@@ -1,10 +1,9 @@
 name: Site
 
+# Pull requests aren't path-filtered, so `test` reports on every PR and can be a
+# required check on main (it gates Dependabot auto-merge). Pushes to main are.
 on:
   pull_request:
-    paths:
-      - 'site/**'
-      - '.github/workflows/site.yml'
   push:
     branches: [main]
     paths:
@@ -30,3 +29,17 @@ jobs:
 
       - name: astro check, Vitest, astro build
         run: npm run verify
+
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+
+      # astro dev on a fresh local database; setup via dev-bypass, fixtures via the EmDash CLI.
+      - name: Playwright smoke test
+        run: npm run test:smoke
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: site/test-results/
+          retention-days: 7
