@@ -208,34 +208,39 @@ When the deploy-job PR is ready:
 
 ## Teardown of the Firebase setup
 
-The Owner ended the 2-week rollback window early, on 2026-12-06: there is no going back to Firebase. The cleanup PR (#315) removed the Angular app, the Cloud Functions and their workflows from the repo; none of the steps below needs a file from it (checked in firebase-tools' source: `functions:delete` and `functions:secrets:destroy` take the project from `--project`, not `firebase.json`). In this order:
+The Owner ended the 2-week rollback window early, on 2026-12-06: there is no going back to Firebase. The cleanup PR (#339) removed the Angular app, the Cloud Functions and their workflows from the repo; none of the steps below needs a file from it (checked in firebase-tools' source: `functions:delete` takes the project from `--project`, not `firebase.json`).
 
-1. [ ] **Firestore JSON export, kept outside the repo.** Export the `streams` and `announcements` collections (and any other collection the Firestore console shows) to JSON files in a private folder on your own machine, never in this repo: they contain email addresses. One way, with `gcloud auth application-default login` done first and `firebase-admin` installed in a scratch folder outside the repo:
+The YouTube automation may come back one day, so its settings are saved in 1Password before the project goes (step 3). Its code is in git history at commit `64995df`: `functions/src/youtube.ts`, `functions/src/index.ts` and `functions/scripts/get-owner-token.ts`.
+
+In this order:
+
+1. [ ] *(Optional; the Owner skipped it.)* **Firestore JSON export, kept outside the repo.** Export the `streams` and `announcements` collections (and any other collection the Firestore console shows) to JSON files in a private folder on your own machine, never in this repo: they contain email addresses. One way, with `gcloud auth application-default login` done first and `firebase-admin` installed in a scratch folder outside the repo:
    ```sh
    node -e 'const a=require("firebase-admin");a.initializeApp({projectId:"ecclespark-info"});a.firestore().listCollections().then(async cs=>{const o={};for(const c of cs){o[c.id]=(await c.get()).docs.map(d=>({id:d.id,...d.data()}))}console.log(JSON.stringify(o,null,2))})' > firestore-export.json
    ```
-2. [ ] **Delete the Cloud Functions and the scheduler job:**
+2. [x] **Delete the Cloud Functions and the scheduler job.** Done 2026-12-06. `functions:delete` also removed the `manageStreamStatuses` scheduler job; the `list` commands showed none left:
    ```sh
-   npx firebase-tools functions:delete createBroadcast deleteBroadcast manageStreamStatuses --project ecclespark-info
+   npx firebase-tools functions:delete createBroadcast deleteBroadcast manageStreamStatuses --project ecclespark-info --force
+   gcloud functions list --project ecclespark-info
    gcloud scheduler jobs list --project ecclespark-info --location us-central1
    ```
-   If a job for `manageStreamStatuses` is still listed, delete it with `gcloud scheduler jobs delete <job> --project ecclespark-info --location us-central1`.
-3. [ ] **Delete the `YOUTUBE_*` secrets** (Secret Manager in the Firebase project):
+3. [ ] 🔒 **Save the YouTube settings in 1Password** (your own terminal). Each command prints one secret's value; paste it straight into the 1Password entry under the same name, then clear the terminal:
    ```sh
-   npx firebase-tools functions:secrets:destroy YOUTUBE_OWNER_REFRESH_TOKEN --project ecclespark-info
-   npx firebase-tools functions:secrets:destroy YOUTUBE_CLIENT_ID --project ecclespark-info
-   npx firebase-tools functions:secrets:destroy YOUTUBE_CLIENT_SECRET --project ecclespark-info
-   npx firebase-tools functions:secrets:destroy YOUTUBE_STREAM_ID --project ecclespark-info
+   gcloud secrets versions access latest --secret=YOUTUBE_CLIENT_ID --project ecclespark-info
+   gcloud secrets versions access latest --secret=YOUTUBE_CLIENT_SECRET --project ecclespark-info
+   gcloud secrets versions access latest --secret=YOUTUBE_OWNER_REFRESH_TOKEN --project ecclespark-info
+   gcloud secrets versions access latest --secret=YOUTUBE_STREAM_ID --project ecclespark-info
    ```
+   Know what survives: the YouTube OAuth client belongs to the `ecclespark-info` project (its client ID starts with that project's number), so deleting the project in step 5 ends the client ID, the client secret and the refresh token. Only `YOUTUBE_STREAM_ID` (the YouTube stream key's ID) stays usable. Bringing the automation back means a new OAuth client in a Google Cloud project that still exists and a fresh owner token (`get-owner-token.ts`).
 4. [ ] **Revoke the YouTube OAuth grant:** signed in as the Google account that owns the YouTube channel, open myaccount.google.com → **Security → Your connections to third-party apps & services**, find the ecclespark app and remove its access.
-5. [ ] **Delete the Firebase/GCP project** `ecclespark-info`: Firebase console → Project settings → **Delete project** (or `gcloud projects delete ecclespark-info`). Make sure it is not the separate project that holds the Google OAuth client.
+5. [ ] **Delete the Firebase/GCP project** `ecclespark-info`, only after step 3: Firebase console → Project settings → **Delete project** (or `gcloud projects delete ecclespark-info`). This also deletes the `YOUTUBE_*` secrets in its Secret Manager. Make sure it is not the separate project that holds the EmDash Google OAuth client.
 6. [ ] **Remove the TXT record** `hosting-site=ecclespark-info` in Cloudflare DNS.
-7. [ ] **Delete the old GitHub secrets.** These carry no values, so any terminal is fine:
+7. [x] **Delete the old GitHub secrets.** Done 2026-12-06. These carry no values, so any terminal is fine:
    ```sh
    for s in NG_FIREBASE_API_KEY NG_FIREBASE_APP_ID NG_FIREBASE_AUTH_DOMAIN NG_FIREBASE_MESSAGING_SENDER_ID NG_YOUTUBE_API_KEY NG_YOUTUBE_CHANNEL_ID NG_YOUTUBE_CLIENT_ID NG_YOUTUBE_STREAM_ID FIREBASE_SERVICE_ACCOUNT_ECCLESPARK_INFO HUGO_AIRTABLE_BASE HUGO_AIRTABLE_READ_TOKEN HUGO_AIRTABLE_READ_WRITE_TOKEN HUGO_API_KEY HUGO_API_PROJECT_ID HUGO_CHANNEL_ID HUGO_CLIENT_ID HUGO_STREAM_ID BUILD_TOKEN PUSH_KEY; do gh secret delete "$s" -R jloosli/ecclespark-info; done
    gh secret list -R jloosli/ecclespark-info
    ```
-   Only `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` should be left.
+   Only `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are left.
 
 ## Updates and rollback
 
@@ -301,6 +306,7 @@ One entry, "ecclespark.info (Cloudflare / EmDash)". It holds the values; this li
 - R2 bucket `ecclespark-info-media`
 - KV namespace `ecclespark-info-session` and its ID
 - Switch-over date
+- `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_OWNER_REFRESH_TOKEN`, `YOUTUBE_STREAM_ID` (kept in case the YouTube automation comes back; only the stream ID still works once the Firebase project is deleted)
 
 ## No backups, by design
 
