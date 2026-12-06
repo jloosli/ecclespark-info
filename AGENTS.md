@@ -1,5 +1,7 @@
 # AGENTS.md
 
+The repo is one site: ecclespark.info, an EmDash (Astro) site on Cloudflare Workers, in `site/`. Everything about the code (commands, layout, rules) is in `site/AGENTS.md`. Deploys and recovery are in `docs/runbook.md`.
+
 ## Agent skills
 
 ### Issue tracker

@@ -1,9 +1,0 @@
-<section>
-  @if (dataState() === 'loading') {
-    <app-loading></app-loading>
-  } @else if (dataState() === 'no-results') {
-    <app-no-results></app-no-results>
-  } @else if (dataState() === 'results') {
-    <app-results [streams]="streams()!"></app-results>
-  }
-</section>

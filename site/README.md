@@ -1,6 +1,6 @@
 # ecclespark.info site (EmDash)
 
-The EmDash (Astro) site on Cloudflare Workers that replaces the Angular app (spec #304,
+The EmDash (Astro) site on Cloudflare Workers that serves ecclespark.info (spec #304,
 ADR-0001). Editors manage two collections in the admin at `/_emdash/admin`:
 **Broadcasts** (title, start time, link) and **Announcements** (rich-text body, optional
 "show until"). The schema comes from `seed/seed.json`, which EmDash applies once, on
@@ -9,7 +9,7 @@ the first request to an empty database.
 **Do not deploy this site before the switch-over.** EmDash's setup wizard is
 unprotected: whoever reaches the admin first on a fresh database gets the Admin role, so
 claim the Admin role (as the Owner) straight after the first deploy.
-The switch-over, rollback, teardown and recovery steps are in
+The deploy, rollback and recovery steps are in
 [`docs/runbook.md`](../docs/runbook.md).
 
 ## Commands (run from `site/`)
