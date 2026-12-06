@@ -34,6 +34,10 @@ Reference for running the EmDash admin, creating test content, and driving a bro
 - Login: "Sign in with Passkey", then "Google". Users → "Invite User": the role defaults to **Author**.
 - Under `astro dev` a console email provider is active, so invites print their link in the dev server log and login offers "Sign in with email link". Production has no email provider, so the "Copy invite link" screen can't be seen locally.
 
+## Wrangler failures
+
+- The full log of every Wrangler command (the API request and the error code) is in `~/Library/Preferences/.wrangler/logs/`, one file per run, named by UTC time. It also shows which commands an Owner already ran, e.g. after a wizard stopped partway.
+
 ## Browser checks (chrome-devtools MCP)
 
 - Phone viewport: emulate `390x844x3,mobile,touch`.
