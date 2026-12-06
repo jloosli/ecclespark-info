@@ -1,6 +1,6 @@
 # Runbook: ecclespark.info on EmDash
 
-How the Owner switches the site over from Firebase to EmDash on Cloudflare Workers, rolls back, tears down the old setup, and recovers when something goes wrong. The background is in [ADR-0001](adr/0001-emdash-on-cloudflare-workers.md) and spec #304.
+How the Owner switched the site over from Firebase to EmDash on Cloudflare Workers, tears down the old setup, deploys, and recovers when something goes wrong. The background is in [ADR-0001](adr/0001-emdash-on-cloudflare-workers.md) and spec #304.
 
 **This file holds no secret values, and none may ever be added.** Secrets live in the 1Password entry (see [1Password entry](#1password-entry)). Any command marked 🔒 below carries a secret: **run it yourself, in your own terminal**, never through an AI agent, a `!` command, a shared screen or a CI log, and never paste the value into a chat or an issue.
 
@@ -127,7 +127,7 @@ On a **throwaway** database, never on `ecclespark-info`.
 
 Cloudflare dashboard → `ecclespark.info` → **DNS → Records**. It should show exactly:
 
-- [ ] apex `A ecclespark.info → 199.36.158.100` (Firebase Hosting). Note whether it is **DNS only** or **Proxied**: a rollback restores it the same way.
+- [ ] apex `A ecclespark.info → 199.36.158.100` (Firebase Hosting). Note whether it is **DNS only** or **Proxied**.
 - [ ] `TXT ecclespark.info → hosting-site=ecclespark-info`
 - [ ] **no** `www` record
 - [ ] **no** MX records
@@ -190,8 +190,7 @@ Have your phone, laptop and 1Password open. Steps 1 and 2 happen **back to back*
 
 ### 8. Done for today
 
-- [ ] Leave the Firebase site, its `TXT` record and the Angular workflows alone: they are the rollback path for the next 2 weeks.
-- [ ] Note the switch-over date. The rollback window ends 2 weeks later.
+- [ ] Note the switch-over date.
 
 ## Later, once GitHub Actions can deploy
 
@@ -207,25 +206,10 @@ When the deploy-job PR is ready:
 - [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
 - [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` (or `.github/workflows/site.yml`) runs the `deploy` job in the `Site` workflow once `test` passes. Before `wrangler deploy`, the job writes the Time Travel bookmark and the live Worker version into the run's **Summary** page; if it can't get them, it doesn't deploy. Deploys run one at a time; if several merges land close together, a waiting deploy is replaced by the newer one, and a run whose commit is no longer the newest site change on `main` skips its deploy (its summary says so), so older code never replaces newer. Pull requests never deploy.
 
-## Rollback window (2 weeks)
+## Teardown of the Firebase setup
 
-If something serious goes wrong in the 2 weeks after the switch-over, go back to Firebase:
+The Owner ended the 2-week rollback window early, on 2026-12-06: there is no going back to Firebase. The cleanup PR (#315) removed the Angular app, the Cloud Functions and their workflows from the repo; none of the steps below needs a file from it (checked in firebase-tools' source: `functions:delete` and `functions:secrets:destroy` take the project from `--project`, not `firebase.json`). In this order:
 
-- [ ] **Workers & Pages → `ecclespark-info` → Settings → Domains & Routes:** remove the `ecclespark.info` Custom Domain.
-- [ ] **DNS → Records:** restore apex `A ecclespark.info → 199.36.158.100`, DNS only or Proxied as noted in the DNS re-check. Leave the `TXT` record as it is.
-- [ ] Open `https://ecclespark.info` and check the old site is back (it may take a few minutes).
-- [ ] Re-enter the current Broadcast in the old setup page at `https://ecclespark.info/setup`.
-- [ ] Remove the `routes` block from `site/wrangler.jsonc` in a PR, and pause the deploy job if it is already merged (`gh workflow disable site.yml -R jloosli/ecclespark-info`), so a later deploy can't take the domain back.
-- [ ] The `www` redirect can stay: it sends visitors to the bare domain, whichever site serves it.
-
-## Teardown, after the window
-
-Only once the 2 weeks are over and the new site has run without trouble. In this order:
-
-- [ ] Stop the Angular workflow first, so pushes to `main` don't fail once Firebase is gone:
-  ```sh
-  gh workflow disable angular.yml -R jloosli/ecclespark-info
-  ```
 1. [ ] **Firestore JSON export, kept outside the repo.** Export the `streams` and `announcements` collections (and any other collection the Firestore console shows) to JSON files in a private folder on your own machine, never in this repo: they contain email addresses. One way, with `gcloud auth application-default login` done first and `firebase-admin` installed in a scratch folder outside the repo:
    ```sh
    node -e 'const a=require("firebase-admin");a.initializeApp({projectId:"ecclespark-info"});a.firestore().listCollections().then(async cs=>{const o={};for(const c of cs){o[c.id]=(await c.get()).docs.map(d=>({id:d.id,...d.data()}))}console.log(JSON.stringify(o,null,2))})' > firestore-export.json
@@ -252,8 +236,6 @@ Only once the 2 weeks are over and the new site has run without trouble. In this
    gh secret list -R jloosli/ecclespark-info
    ```
    Only `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` should be left.
-
-Then open **the cleanup PR**: remove the Angular app, `functions/`, the Firebase config, `scripts/`, the Angular workflows, the Karma/Playwright setup with `e2e/`; keep the auto-merge workflow and point Dependabot only at `site/` and GitHub Actions; update the README and AGENTS.md.
 
 ## Updates and rollback
 
@@ -318,7 +300,7 @@ One entry, "ecclespark.info (Cloudflare / EmDash)". It holds the values; this li
 - D1 database `ecclespark-info` and its database ID
 - R2 bucket `ecclespark-info-media`
 - KV namespace `ecclespark-info-session` and its ID
-- Switch-over date, and the old apex A record (`199.36.158.100`, DNS only or Proxied) for the rollback window
+- Switch-over date
 
 ## No backups, by design
 

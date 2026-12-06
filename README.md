@@ -1,61 +1,25 @@
 # ecclespark.info
 
-[![Angular Build & Deploy](https://github.com/jloosli/ecclespark-info/actions/workflows/angular.yml/badge.svg)](https://github.com/jloosli/ecclespark-info/actions/workflows/angular.yml)
+[![Site](https://github.com/jloosli/ecclespark-info/actions/workflows/site.yml/badge.svg)](https://github.com/jloosli/ecclespark-info/actions/workflows/site.yml)
 
-An Angular SPA for displaying live and scheduled YouTube broadcasts. Deployed to Firebase Hosting.
+A public page with the link to the weekly Meeting's Broadcast and any Announcements, kept up to date by a few Editors in an admin UI. It is an [EmDash](https://docs.emdashcms.com/) (Astro) site on Cloudflare Workers (D1, R2, KV), served at https://ecclespark.info. Why: [ADR-0001](docs/adr/0001-emdash-on-cloudflare-workers.md).
 
-## Local Development
+## Where things are
 
-```bash
-npm install --legacy-peer-deps
-ng serve
-```
+| Path | What it is |
+| --- | --- |
+| [`site/`](site/) | The site: code, schema seed, tests, `wrangler.jsonc`. Start with [`site/README.md`](site/README.md). |
+| [`docs/runbook.md`](docs/runbook.md) | The Owner's runbook: deploys, rollback of a bad deploy, lockout recovery. |
+| [`docs/editor-guide.md`](docs/editor-guide.md) | How Editors add Broadcasts and Announcements. |
+| [`GLOSSARY.md`](GLOSSARY.md) | The words used everywhere (Meeting, Broadcast, Announcement, Editor, Owner). |
+| [`docs/adr/`](docs/adr/) | Architecture decisions. |
 
-Open `http://localhost:4200`.
+## Local development
 
-## Production Build
-
-The production build injects environment variables at build time using a custom script:
-
-```bash
-npm run build:prod
-```
-
-This command:
-1. Runs `scripts/inject-env.js` to generate `environment.prod.generated.ts` with actual environment values
-2. The generated file is used via Angular's `fileReplacements` during production build
-3. The generated file is gitignored to prevent credential leaks
-
-Output is written to `dist/app/browser/`.
-
-**Important Notes:**
-- Environment variables must be set before running the build
-- In CI environments (or with `--strict` flag), the build fails if any required variables are missing
-- Locally, missing variables trigger warnings but don't fail the build
-- The generated file (`environment.prod.generated.ts`) is automatically ignored by git
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and fill in values:
-
-```
-NG_YOUTUBE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
-NG_YOUTUBE_API_KEY=your-youtube-api-key
-NG_YOUTUBE_STREAM_ID=your-youtube-stream-id
-```
-
-Firebase config is injected via GitHub Secrets during CI (see `.github/workflows/angular.yml`).
+See [`site/README.md`](site/README.md) (commands run from `site/`).
 
 ## Deployment
 
-Pushes to `main` trigger the `angular.yml` workflow, which builds the app and deploys to Firebase Hosting automatically.
+The `Site` workflow (`.github/workflows/site.yml`) runs `test` on every pull request. Every push to `main` that touches `site/` deploys with `wrangler deploy` once `test` passes; pull requests never deploy. It needs the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Required GitHub Secrets:
-- `NG_FIREBASE_API_KEY`
-- `NG_FIREBASE_AUTH_DOMAIN`
-- `NG_FIREBASE_MESSAGING_SENDER_ID`
-- `NG_FIREBASE_APP_ID`
-- `NG_YOUTUBE_CLIENT_ID`
-- `NG_YOUTUBE_API_KEY`
-- `NG_YOUTUBE_STREAM_ID`
-- `FIREBASE_SERVICE_ACCOUNT_ECCLESPARK_INFO`
+Dependabot updates `site/` and the GitHub Actions weekly. Patch and minor updates merge on their own once CI passes, except EmDash and Astro, which wait for the Owner (`.github/workflows/dependabot-auto-merge.yml`).

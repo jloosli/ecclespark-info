@@ -1,4 +1,4 @@
-# site/ follows the EmDash starter's style, not the Angular app's (see ../.editorconfig).
+# site/ follows the EmDash starter's style.
 root = true
 
 [*]

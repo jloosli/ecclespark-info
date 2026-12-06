@@ -4,32 +4,6 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    groups:
-      # Keep every @angular/* package (including @angular/build and the CLI) moving
-      # together, along with the tooling whose majors are tied to Angular's.
-      angular:
-        patterns:
-          - "@angular/*"
-          - "vitest"
-          - "typescript"
-    ignore:
-      # Major upgrades of Angular and its coupled tooling must be done by hand
-      # (ng update), all at once. A lone major bump of @angular/build to v22
-      # broke main in #230.
-      - dependency-name: "@angular/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vitest"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-  - package-ecosystem: "npm"
-    directory: "/functions/"
-    schedule:
-      interval: "weekly"
-  - package-ecosystem: "npm"
     directory: "/site/"
     schedule:
       interval: "weekly"
@@ -42,3 +16,7 @@ updates:
           - "@emdash-cms/*"
           - "astro"
           - "@astrojs/*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
