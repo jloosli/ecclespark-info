@@ -60,6 +60,7 @@ The client lives in its **own** Google Cloud project, so it survives the Firebas
   npx wrangler login
   npx wrangler whoami
   ```
+- [ ] Each `create` command below then offers to add the binding to `wrangler.jsonc` for you. Answer **No** every time: the bindings are already there, under the names the site reads, and the extra one Wrangler adds fails `npm run verify` (`site/wrangler.test.ts`).
 - [ ] Create the database and note the `database_id` it prints:
   ```sh
   npx wrangler d1 create ecclespark-info
@@ -202,6 +203,7 @@ When the deploy-job PR is ready:
   gh secret set CLOUDFLARE_API_TOKEN -R jloosli/ecclespark-info
   gh secret set CLOUDFLARE_ACCOUNT_ID -R jloosli/ecclespark-info
   ```
+  For the account ID, paste only the 32 characters `npx wrangler whoami` shows under Account ID, with no quotes. The deploy job checks its shape before it runs Wrangler.
 - [ ] GitHub → **Settings → Branches** (or Rules) for `main`: require the status check `test` (the `Site` workflow; it runs on every PR, so you can do this any time, and the sooner the better: until it's required, Dependabot auto-merge doesn't wait for the site's CI).
 - [ ] Merge the deploy-job PR. From then on every merge to `main` that touches `site/` (or `.github/workflows/site.yml`) runs the `deploy` job in the `Site` workflow once `test` passes. Before `wrangler deploy`, the job writes the Time Travel bookmark and the live Worker version into the run's **Summary** page; if it can't get them, it doesn't deploy. Deploys run one at a time; if several merges land close together, a waiting deploy is replaced by the newer one, and a run whose commit is no longer the newest site change on `main` skips its deploy (its summary says so), so older code never replaces newer. Pull requests never deploy.
 
