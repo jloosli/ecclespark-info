@@ -127,7 +127,7 @@ On a **throwaway** database, never on `ecclespark-info`.
 
 Cloudflare dashboard → `ecclespark.info` → **DNS → Records**. It should show exactly:
 
-- [ ] apex `A ecclespark.info → 199.36.158.100` (Firebase Hosting). Note whether it is **DNS only** or **Proxied**: a rollback restores it the same way.
+- [ ] apex `A ecclespark.info → 199.36.158.100` (Firebase Hosting). Note whether it is **DNS only** or **Proxied**.
 - [ ] `TXT ecclespark.info → hosting-site=ecclespark-info`
 - [ ] **no** `www` record
 - [ ] **no** MX records
@@ -208,7 +208,7 @@ When the deploy-job PR is ready:
 
 ## Teardown of the Firebase setup
 
-The Owner ended the 2-week rollback window early, on 2026-12-06: there is no going back to Firebase. The cleanup PR (#315) removed the Angular app, the Cloud Functions and their workflows from the repo; none of the steps below needs a file from it. In this order:
+The Owner ended the 2-week rollback window early, on 2026-12-06: there is no going back to Firebase. The cleanup PR (#315) removed the Angular app, the Cloud Functions and their workflows from the repo; none of the steps below needs a file from it (checked in firebase-tools' source: `functions:delete` and `functions:secrets:destroy` take the project from `--project`, not `firebase.json`). In this order:
 
 1. [ ] **Firestore JSON export, kept outside the repo.** Export the `streams` and `announcements` collections (and any other collection the Firestore console shows) to JSON files in a private folder on your own machine, never in this repo: they contain email addresses. One way, with `gcloud auth application-default login` done first and `firebase-admin` installed in a scratch folder outside the repo:
    ```sh

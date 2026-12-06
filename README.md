@@ -16,13 +16,7 @@ A public page with the link to the weekly Meeting's Broadcast and any Announceme
 
 ## Local development
 
-```sh
-cd site
-npm ci
-npm run dev        # astro dev on http://localhost:4321
-npm run verify     # astro check + Vitest + astro build
-npm run test:smoke # Playwright smoke test on a throwaway database
-```
+See [`site/README.md`](site/README.md) (commands run from `site/`).
 
 ## Deployment
 

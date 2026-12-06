@@ -6,10 +6,10 @@ ADR-0001). Editors manage two collections in the admin at `/_emdash/admin`:
 "show until"). The schema comes from `seed/seed.json`, which EmDash applies once, on
 the first request to an empty database.
 
-**Do not deploy this site before the switch-over.** EmDash's setup wizard is
-unprotected: whoever reaches the admin first on a fresh database gets the Admin role, so
-claim the Admin role (as the Owner) straight after the first deploy.
-The deploy, rollback and recovery steps are in
+**Never deploy against a fresh database without claiming the Admin role right after.**
+EmDash's setup wizard is unprotected: whoever reaches the admin first on a fresh database
+gets the Admin role. Deploys normally come from CI (the `Site` workflow).
+The deploy, rollback, Firebase teardown and recovery steps are in
 [`docs/runbook.md`](../docs/runbook.md).
 
 ## Commands (run from `site/`)
