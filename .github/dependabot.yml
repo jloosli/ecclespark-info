@@ -7,6 +7,14 @@ updates:
     directory: "/site/"
     schedule:
       interval: "weekly"
+    # Raise the range in package.json too, not only the lock file, so package.json
+    # shows the lowest version the site actually runs.
+    versioning-strategy: "increase"
+    # Wait until a release has been out a few days (security updates don't wait).
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    # A dependency joins the first group it matches, so the order matters.
     groups:
       # EmDash and Astro move together and wait for the Owner: the auto-merge
       # workflow skips this group (matched by name there, so keep them in sync).
@@ -16,7 +24,26 @@ updates:
           - "@emdash-cms/*"
           - "astro"
           - "@astrojs/*"
+      # Both are pinned in package.json and must match exactly.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+      # Everything else that isn't a major update, in one PR, so the PRs don't
+      # each rewrite package-lock.json and leave the others out of date.
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"

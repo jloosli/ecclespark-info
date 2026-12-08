@@ -11,6 +11,10 @@ on:
       - 'site/**'
       - '.github/workflows/site.yml'
 
+# Neither job writes to the repo: deploys use the Cloudflare secrets.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
