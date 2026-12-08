@@ -1,5 +1,9 @@
 name: Auto-merge Dependabot PRs
-on: pull_request_target
+# pull_request, not pull_request_target: GitHub blocks pull_request_target by
+# default in public repos since 2026-12-02 (the runs ended in "Startup failure").
+# A pull_request run started by Dependabot gets the permissions below; the
+# workflow never checks out or runs the PR's code.
+on: pull_request
 
 permissions:
   contents: write
@@ -8,7 +12,7 @@ permissions:
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
