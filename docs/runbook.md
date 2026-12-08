@@ -212,7 +212,7 @@ The Owner ended the 2-week rollback window early, on 2026-12-06: there is no goi
 
 The YouTube automation may come back one day, so its settings are saved in 1Password before the project goes (step 3). Its code is in git history at commit `64995df`: `functions/src/youtube.ts`, `functions/src/index.ts` and `functions/scripts/get-owner-token.ts`.
 
-In this order:
+The teardown finished on 2026-12-07. In this order:
 
 1. [ ] *(Optional; the Owner skipped it.)* **Firestore JSON export, kept outside the repo.** Export the `streams` and `announcements` collections (and any other collection the Firestore console shows) to JSON files in a private folder on your own machine, never in this repo: they contain email addresses. One way, with `gcloud auth application-default login` done first and `firebase-admin` installed in a scratch folder outside the repo:
    ```sh
@@ -224,7 +224,7 @@ In this order:
    gcloud functions list --project ecclespark-info
    gcloud scheduler jobs list --project ecclespark-info --location us-central1
    ```
-3. [ ] 🔒 **Save the YouTube settings in 1Password** (your own terminal). Each command prints one secret's value; paste it straight into the 1Password entry under the same name, then clear the terminal:
+3. [x] 🔒 **Save the YouTube settings in 1Password** (your own terminal). Done 2026-12-07. Each command prints one secret's value; paste it straight into the 1Password entry under the same name, then clear the terminal:
    ```sh
    gcloud secrets versions access latest --secret=YOUTUBE_CLIENT_ID --project ecclespark-info
    gcloud secrets versions access latest --secret=YOUTUBE_CLIENT_SECRET --project ecclespark-info
@@ -232,9 +232,9 @@ In this order:
    gcloud secrets versions access latest --secret=YOUTUBE_STREAM_ID --project ecclespark-info
    ```
    Know what survives: the YouTube OAuth client belongs to the `ecclespark-info` project (its client ID starts with that project's number), so deleting the project in step 5 ends the client ID, the client secret and the refresh token. Only `YOUTUBE_STREAM_ID` (the YouTube stream key's ID) stays usable. Bringing the automation back means a new OAuth client in a Google Cloud project that still exists and a fresh owner token (`get-owner-token.ts`).
-4. [ ] **Revoke the YouTube OAuth grant:** signed in as the Google account that owns the YouTube channel, open myaccount.google.com → **Security → Your connections to third-party apps & services**, find the ecclespark app and remove its access.
-5. [ ] **Delete the Firebase/GCP project** `ecclespark-info`, only after step 3: Firebase console → Project settings → **Delete project** (or `gcloud projects delete ecclespark-info`). This also deletes the `YOUTUBE_*` secrets in its Secret Manager. Make sure it is not the separate project that holds the EmDash Google OAuth client.
-6. [ ] **Remove the TXT record** `hosting-site=ecclespark-info` in Cloudflare DNS.
+4. [x] **Revoke the YouTube OAuth grant.** Done 2026-12-07: the Owner's connections list had no YouTube app left, so there was nothing to remove. To check: signed in as the Google account that owns the YouTube channel, open myaccount.google.com → **Security → Your connections to third-party apps & services**, find the ecclespark app and remove its access.
+5. [x] **Delete the Firebase/GCP project** `ecclespark-info`, only after step 3. Done 2026-12-07; restorable until about 2027-01-06 with `gcloud projects undelete ecclespark-info`. How: Firebase console → Project settings → **Delete project** (or `gcloud projects delete ecclespark-info`). This also deletes the `YOUTUBE_*` secrets in its Secret Manager. Make sure it is not the separate project that holds the EmDash Google OAuth client.
+6. [x] **Remove the TXT record** `hosting-site=ecclespark-info` in Cloudflare DNS. Done 2026-12-07.
 7. [x] **Delete the old GitHub secrets.** Done 2026-12-06. These carry no values, so any terminal is fine:
    ```sh
    for s in NG_FIREBASE_API_KEY NG_FIREBASE_APP_ID NG_FIREBASE_AUTH_DOMAIN NG_FIREBASE_MESSAGING_SENDER_ID NG_YOUTUBE_API_KEY NG_YOUTUBE_CHANNEL_ID NG_YOUTUBE_CLIENT_ID NG_YOUTUBE_STREAM_ID FIREBASE_SERVICE_ACCOUNT_ECCLESPARK_INFO HUGO_AIRTABLE_BASE HUGO_AIRTABLE_READ_TOKEN HUGO_AIRTABLE_READ_WRITE_TOKEN HUGO_API_KEY HUGO_API_PROJECT_ID HUGO_CHANNEL_ID HUGO_CLIENT_ID HUGO_STREAM_ID BUILD_TOKEN PUSH_KEY; do gh secret delete "$s" -R jloosli/ecclespark-info; done
