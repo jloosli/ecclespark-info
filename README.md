@@ -22,4 +22,4 @@ See [`site/README.md`](site/README.md) (commands run from `site/`).
 
 The `Site` workflow (`.github/workflows/site.yml`) runs `test` on every pull request. Every push to `main` that touches `site/` deploys with `wrangler deploy` once `test` passes; pull requests never deploy. It needs the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Dependabot updates `site/` and the GitHub Actions weekly. Patch and minor updates merge on their own once CI passes, except EmDash and Astro, which wait for the Owner (`.github/workflows/dependabot-auto-merge.yml`).
+Dependabot updates `site/` and the GitHub Actions weekly, grouped into a few PRs (`.github/dependabot.yml`). Patch and minor updates merge on their own once CI passes, except EmDash and Astro, which wait for the Owner (`.github/workflows/dependabot-auto-merge.yml`).
